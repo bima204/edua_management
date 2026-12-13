@@ -74,27 +74,23 @@ export function LoginPage() {
       {/* Container Utama */}
       <div className="relative z-10 mx-auto flex w-full max-w-6xl flex-col justify-between px-6 py-8 lg:flex-row lg:items-center lg:gap-16 lg:px-12">
         {/* Sisi Kiri — Branding & Hero Visual */}
-        <div className="flex flex-1 flex-col justify-between lg:min-h-[560px]">
-          {/* Pojok Kiri Atas: Logo melayang langsung tanpa kotak pembatas */}
-          <div className="flex items-center gap-3">
+        <div className="flex flex-1 flex-col justify-center lg:min-h-[560px]">
+          {/* Area Kiri Tengah: Logo Besar + Tipografi EduA Management + Floating Pill Badges */}
+          <div className="my-10 lg:my-0">
             <img
               src="/logo-edua.png"
               alt="EduA Indonesia"
               onError={(e) => {
                 e.currentTarget.style.display = 'none';
               }}
-              className="h-11 w-11 object-contain"
+              className="mb-4 h-28 w-auto object-contain sm:h-32"
             />
-            <span className="text-lg font-extrabold tracking-tight text-[#1D3587]">
-              Edu<span className="text-[#E41A2C]">A</span> Management
-            </span>
-          </div>
-
-          {/* Area Kiri Tengah: Tipografi Besar + Floating Pill Badges */}
-          <div className="my-10 lg:my-0">
-            <h1 className="text-6xl font-black tracking-tight sm:text-7xl lg:text-[84px] lg:leading-none">
+            <h1 className="text-5xl font-black tracking-tight sm:text-6xl lg:leading-none">
               <span className="text-[#E41A2C]">Edu</span>
               <span className="text-[#1D3587]">A</span>
+              <span className="ml-2 text-3xl font-extrabold text-[#1D3587] sm:text-4xl">
+                Management
+              </span>
             </h1>
             <p className="mt-4 max-w-md text-lg font-semibold leading-snug text-slate-600 sm:text-xl">
               Platform Manajemen Bimbingan Belajar Terpadu
