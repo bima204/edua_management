@@ -10,6 +10,7 @@ import { AcademicMasterPage } from '@/Page/master/AcademicMasterPage';
 import { AuditLogPage } from '@/Page/settings/AuditLogPage';
 import { SettingsPage } from '@/Page/settings/SettingsPage';
 import { UsersPage } from '@/Page/settings/UsersPage';
+import { EcosystemPage } from '@/Page/settings/EcosystemPage';
 import { StudentsPage } from '@/Page/people/StudentsPage';
 import { TutorsPage } from '@/Page/people/TutorsPage';
 import { LeadsPage } from '@/Page/crm/LeadsPage';
@@ -25,9 +26,7 @@ import { PayrollPage } from '@/Page/finance/PayrollPage';
 import { PackagesPage } from '@/Page/finance/PackagesPage';
 import { OtherIncomePage } from '@/Page/finance/OtherIncomePage';
 import { ReviewsAndHolidaysPage } from '@/Page/schedule/ReviewsAndHolidaysPage';
-import { KioskPage } from '@/Page/attendance/KioskPage';
 import { GpsAttendancePage } from '@/Page/attendance/GpsAttendancePage';
-import { StudentPortalPage } from '@/Page/portal/StudentPortalPage';
 
 function ProtectedApp() {
   const { user, loading } = useAuth();
@@ -58,7 +57,6 @@ function ProtectedApp() {
         <Route path="/academic-master" element={<AcademicMasterPage />} />
         <Route path="/students" element={<StudentsPage />} />
         <Route path="/tutors" element={<TutorsPage />} />
-        <Route path="/kiosk" element={<KioskPage />} />
         <Route path="/gps-attendance" element={<GpsAttendancePage />} />
         <Route path="/billing" element={<BillingPage />} />
         <Route path="/packages" element={<PackagesPage />} />
@@ -66,6 +64,7 @@ function ProtectedApp() {
         <Route path="/payroll" element={<PayrollPage />} />
         <Route path="/accounting/journal" element={<AccountingJournalPage />} />
         <Route path="/accounting/reports" element={<AccountingReportsPage />} />
+        <Route path="/ecosystem" element={<EcosystemPage />} />
         <Route path="/users" element={<UsersPage />} />
         <Route path="/settings" element={<SettingsPage />} />
         <Route path="/audit-logs" element={<AuditLogPage />} />
@@ -84,7 +83,6 @@ export default function App() {
             <Routes>
               <Route path="/login" element={<LoginPage />} />
               <Route path="/daftar" element={<PublicDaftarPage />} />
-              <Route path="/portal" element={<StudentPortalPage />} />
               <Route path="/*" element={<ProtectedApp />} />
             </Routes>
           </BrowserRouter>

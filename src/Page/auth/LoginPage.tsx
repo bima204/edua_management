@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { Lock, Mail, ArrowRight, AlertCircle, ShieldCheck, Eye, EyeOff } from 'lucide-react';
 import { useAuth } from '@/services/authContext';
 
@@ -139,15 +139,6 @@ export function LoginPage() {
           <div className="mt-5 rounded-xl border border-slate-100 bg-slate-50 p-3 text-[11px] text-slate-500 dark:border-slate-800 dark:bg-slate-800/50">
             <span className="font-semibold text-slate-700 dark:text-slate-300">Akun Demo:</span>{' '}
             <code className="font-mono">admin@edua.id</code> / <code className="font-mono">admin123</code>
-          </div>
-
-          <div className="mt-4 flex flex-wrap justify-between gap-2 text-xs font-semibold">
-            <Link to="/portal" className="text-edua-navy hover:underline dark:text-blue-300">
-              Portal Siswa / Wali →
-            </Link>
-            <Link to="/daftar" className="text-edua-red hover:underline">
-              Formulir Pendaftaran →
-            </Link>
           </div>
         </div>
       </div>

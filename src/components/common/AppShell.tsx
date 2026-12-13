@@ -7,6 +7,7 @@ import {
   PanelLeftOpen, Search, Sun, Moon, Bell, LogOut, ChevronDown,
 } from 'lucide-react';
 import { NAV_GROUPS } from '@/lib/navigation';
+import { api } from '@/services/api';
 import { useTheme } from '@/services/themeContext';
 import { useLanguage } from '@/services/languageContext';
 import { useAuth } from '@/services/authContext';
@@ -23,7 +24,17 @@ export function AppShell({ children }: { children: ReactNode }) {
     () => localStorage.getItem('edua_sidebar_collapsed') === 'true'
   );
   const [paletteOpen, setPaletteOpen] = useState(false);
+  const [branches, setBranches] = useState<Array<{ id: number; kode: string; nama: string }>>([]);
+  const [activeBranch, setActiveBranch] = useState<string>(() => localStorage.getItem('edua_active_branch') || 'all');
   const location = useLocation();
+
+  useEffect(() => {
+    api.get('/cabang').then((r) => setBranches(r.data.cabang || [])).catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    localStorage.setItem('edua_active_branch', activeBranch);
+  }, [activeBranch]);
   const [openGroups, setOpenGroups] = useState<Record<string, boolean>>(() => {
     const init: Record<string, boolean> = { Utama: true };
     for (const g of NAV_GROUPS) {
@@ -217,6 +228,21 @@ export function AppShell({ children }: { children: ReactNode }) {
           </button>
 
           <div className="ml-4 flex items-center gap-2">
+            {branches.length > 0 && (
+              <select
+                value={activeBranch}
+                onChange={(e) => setActiveBranch(e.target.value)}
+                aria-label="Pilih Cabang"
+                className="hidden rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-2 text-xs font-semibold text-edua-navy outline-none focus:border-edua-navy dark:border-slate-700 dark:bg-slate-800 dark:text-blue-300 md:block"
+              >
+                <option value="all">Semua Cabang</option>
+                {branches.map((b) => (
+                  <option key={b.id} value={String(b.id)}>
+                    {b.nama}
+                  </option>
+                ))}
+              </select>
+            )}
             <button
               onClick={toggleTheme}
               title="Toggle Dark / Light Mode"

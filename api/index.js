@@ -82,6 +82,17 @@ import {
   deleteHoliday,
   createReview,
 } from './controllers/extraModulesController.js';
+import {
+  verifyApiKey,
+  getLandingConfig,
+  listCabang,
+  createCabang,
+  listApiKeys,
+  createApiKey,
+  deleteApiKey,
+  receiveExamResult,
+  listExamResults,
+} from './controllers/ecosystemController.js';
 import { verifyToken } from './middleware/authMiddleware.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -196,6 +207,16 @@ app.get('/api/reviews-holidays', verifyToken, listReviewsAndHolidays);
 app.post('/api/holidays', verifyToken, createHoliday);
 app.delete('/api/holidays/:id', verifyToken, deleteHoliday);
 app.post('/api/reviews', verifyToken, createReview);
+
+// Ekosistem 3 Produk: Landing Page Config, Cabang, API Keys & EduA Exam Bridge
+app.get('/api/public/landing-config', getLandingConfig);
+app.get('/api/cabang', verifyToken, listCabang);
+app.post('/api/cabang', verifyToken, createCabang);
+app.get('/api/integrasi/api-keys', verifyToken, listApiKeys);
+app.post('/api/integrasi/api-keys', verifyToken, createApiKey);
+app.delete('/api/integrasi/api-keys/:id', verifyToken, deleteApiKey);
+app.post('/api/integrasi/exam/results', verifyApiKey, receiveExamResult);
+app.get('/api/integrasi/exam/results', verifyToken, listExamResults);
 
 // Upload file statis via Multer ke api/static/uploads (sesuai tech.md)
 const uploadDir = path.join(__dirname, 'static/uploads');

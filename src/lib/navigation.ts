@@ -49,10 +49,9 @@ export const NAV_GROUPS: NavGroup[] = [
     ],
   },
   {
-    groupId: 'Presensi Hibrida',
-    groupEn: 'Hybrid Attendance',
+    groupId: 'Presensi Staf',
+    groupEn: 'Staff Attendance',
     items: [
-      { labelId: 'Front-Desk Kiosk', labelEn: 'Front-Desk Kiosk', path: '/kiosk', icon: 'Tablet', phase: 'Fase 2' },
       { labelId: 'Presensi GPS Staf', labelEn: 'Staff GPS Attendance', path: '/gps-attendance', icon: 'MapPin', phase: 'Fase 2' },
     ],
   },
@@ -72,6 +71,7 @@ export const NAV_GROUPS: NavGroup[] = [
     groupId: 'Pengaturan',
     groupEn: 'Settings',
     items: [
+      { labelId: 'Integrasi & Cabang', labelEn: 'Ecosystem & Branches', path: '/ecosystem', icon: 'Settings', phase: 'Fase 5' },
       { labelId: 'Manajemen Pengguna', labelEn: 'Users & Security', path: '/users', icon: 'Users', phase: 'Fase 1' },
       { labelId: 'Branding & Words', labelEn: 'Branding & Words', path: '/settings', icon: 'Settings', phase: 'Fase 1' },
       { labelId: 'Audit Trail', labelEn: 'Audit Trail', path: '/audit-logs', icon: 'ShieldCheck', phase: 'Fase 1' },
