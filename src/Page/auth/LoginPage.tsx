@@ -75,7 +75,6 @@ export function LoginPage() {
       <div className="relative z-10 mx-auto flex w-full max-w-6xl flex-col justify-between px-6 py-8 lg:flex-row lg:items-center lg:gap-16 lg:px-12">
         {/* Sisi Kiri — Branding & Hero Visual */}
         <div className="flex flex-1 flex-col justify-center lg:min-h-[560px]">
-          {/* Area Kiri Tengah: Logo Besar + Tipografi EduA Management + Floating Pill Badges */}
           <div className="my-10 lg:my-0">
             <img
               src="/logo-edua.png"
@@ -83,36 +82,30 @@ export function LoginPage() {
               onError={(e) => {
                 e.currentTarget.style.display = 'none';
               }}
-              className="mb-4 h-28 w-auto object-contain sm:h-32"
+              className="h-32 w-auto object-contain sm:h-36"
             />
-            <h1 className="text-5xl font-black tracking-tight sm:text-6xl lg:leading-none">
-              <span className="text-[#E41A2C]">Edu</span>
-              <span className="text-[#1D3587]">A</span>
-              <span className="ml-2 text-3xl font-extrabold text-[#1D3587] sm:text-4xl">
-                Management
+            <div className="mt-2 flex items-center gap-3">
+              <span className="h-[3px] w-8 rounded-full bg-[#E41A2C]" />
+              <span className="text-xs font-extrabold uppercase tracking-[0.28em] text-[#1D3587]">
+                Management System
               </span>
-            </h1>
-            <p className="mt-4 max-w-md text-lg font-semibold leading-snug text-slate-600 sm:text-xl">
+            </div>
+            <p className="mt-5 max-w-lg text-lg font-medium leading-relaxed text-slate-600 sm:text-xl">
               Platform Manajemen Bimbingan Belajar Terpadu
             </p>
 
-            {/* Floating Feature Pill Badges */}
-            <div className="mt-8 flex flex-col items-start gap-3">
-              {FEATURE_PILLS.map((label, idx) => (
+            {/* Floating Feature Pill Badges — rata kiri rapi */}
+            <div className="mt-8 flex flex-col items-start gap-2.5">
+              {FEATURE_PILLS.map((label) => (
                 <div
                   key={label}
-                  className="inline-flex items-center gap-2.5 rounded-full bg-white/80 px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-lg shadow-blue-900/5 ring-1 ring-white/80 backdrop-blur-md transition hover:-translate-y-0.5 hover:shadow-xl"
-                  style={{ marginLeft: idx === 1 ? '1.25rem' : idx === 2 ? '0.5rem' : '0' }}
+                  className="inline-flex items-center gap-2.5 rounded-full bg-white/85 px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-md shadow-blue-900/5 ring-1 ring-white backdrop-blur-md transition hover:-translate-y-0.5 hover:shadow-lg"
                 >
                   <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-500" />
                   <span>{label}</span>
                 </div>
               ))}
             </div>
-          </div>
-
-          <div className="hidden text-xs font-medium text-slate-400 lg:block">
-            © 2026 EduA Indonesia
           </div>
         </div>
 
@@ -188,6 +181,9 @@ export function LoginPage() {
             </form>
           </div>
         </div>
+      </div>
+      <div className="pointer-events-none fixed bottom-5 left-0 right-0 z-10 text-center text-xs font-medium text-slate-400/90 lg:left-12 lg:right-auto lg:text-left">
+        © 2026 EduA Indonesia
       </div>
     </div>
   );
