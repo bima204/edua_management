@@ -6,20 +6,20 @@ import { recordAuditLog } from '../services/auditLogger.js';
 const getSecret = () => process.env.JWT_SECRET || 'edua_jwt_secret_change_me_in_production_2026';
 
 export async function ensureDefaultAdmin() {
-  const [existing] = await pool.query('SELECT id FROM pengguna WHERE email = ? LIMIT 1', ['admin@edua.id']);
+  const [existing] = await pool.query('SELECT id FROM pengguna WHERE email = ? LIMIT 1', ['owner@edua.id']);
   if (existing.length > 0) return;
 
   const [roles] = await pool.query('SELECT id FROM peran WHERE kode = ? LIMIT 1', ['owner']);
   const [branches] = await pool.query('SELECT id FROM cabang WHERE kode = ? LIMIT 1', ['PUSAT']);
   if (!roles.length) return;
 
-  const hash = await bcrypt.hash('admin123', 10);
+  const hash = await bcrypt.hash('owner123', 10);
   await pool.query(
     `INSERT INTO pengguna (cabang_id, peran_id, kode_pegawai, nama_lengkap, email, telepon, kata_sandi, status_kepegawaian, status_aktif)
-     VALUES (?, ?, 'EDU-0001', 'Super Admin EduA', 'admin@edua.id', '+62 812-0000-0000', ?, 'tetap', 1)`,
+     VALUES (?, ?, 'EDU-0001', 'Owner EduA', 'owner@edua.id', '', ?, 'tetap', 1)`,
     [branches[0]?.id ?? null, roles[0].id, hash]
   );
-  console.log('[SEED] Akun default dibuat: admin@edua.id / admin123');
+  console.log('[SEED] Akun default dibuat: owner@edua.id / owner123');
 }
 
 export async function login(req, res) {

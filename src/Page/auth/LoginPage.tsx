@@ -4,8 +4,8 @@ import { Lock, Mail, ArrowRight, AlertCircle, ShieldCheck, Eye, EyeOff } from 'l
 import { useAuth } from '@/services/authContext';
 
 export function LoginPage() {
-  const [email, setEmail] = useState('admin@edua.id');
-  const [password, setPassword] = useState('admin123');
+  const [email, setEmail] = useState('owner@edua.id');
+  const [password, setPassword] = useState('owner123');
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -136,9 +136,11 @@ export function LoginPage() {
             </button>
           </form>
 
-          <div className="mt-5 rounded-xl border border-slate-100 bg-slate-50 p-3 text-[11px] text-slate-500 dark:border-slate-800 dark:bg-slate-800/50">
-            <span className="font-semibold text-slate-700 dark:text-slate-300">Akun Demo:</span>{' '}
-            <code className="font-mono">admin@edua.id</code> / <code className="font-mono">admin123</code>
+          <div className="mt-5 rounded-xl border border-slate-100 bg-slate-50 p-3 text-[11px] leading-relaxed text-slate-500 dark:border-slate-800 dark:bg-slate-800/50">
+            <div className="font-semibold text-slate-700 dark:text-slate-300">Akun Tersedia:</div>
+            <div>Owner: <code className="font-mono">owner@edua.id</code> / <code className="font-mono">owner123</code></div>
+            <div>Admin Pusat: <code className="font-mono">pusat@edua.id</code> / <code className="font-mono">pusat123</code></div>
+            <div>Admin Cabang: <code className="font-mono">cabang@edua.id</code> / <code className="font-mono">cabang123</code></div>
           </div>
         </div>
       </div>
