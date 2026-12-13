@@ -46,42 +46,173 @@
   animation: page-enter 0.18s ease-out;
 }
 
-/* Mode Hangat / Perlindungan Mata — kurangi cahaya biru tanpa merusak kontras */
+/* Mode Hangat / Perlindungan Mata — Palet Terracotta Warm Kohesif */
+html.warm {
+  --warm-accent: #c2410c;
+  --warm-accent-hover: #9a3412;
+  --warm-bg: #fbf6ee;
+  --warm-sidebar: #f6eedf;
+  --warm-card: #fffdf8;
+  --warm-sand: #f3e7d3;
+  --warm-border: #eadfcb;
+  --warm-text: #2b2118;
+  --warm-muted: #7a6a58;
+  --warm-positive: #3f7d58;
+  --warm-negative: #b42318;
+  --warm-warning: #b45309;
+}
+
 html.warm body,
 html.warm .bg-slate-50 {
-  background-color: #f6efe0 !important;
-  color: #3a3022 !important;
+  background-color: var(--warm-bg) !important;
+  color: var(--warm-text) !important;
 }
+
+html.warm aside {
+  background-color: var(--warm-sidebar) !important;
+  border-color: var(--warm-border) !important;
+}
+
+html.warm header {
+  background-color: rgba(251, 246, 238, 0.94) !important;
+  border-color: var(--warm-border) !important;
+}
+
+html.warm footer {
+  border-color: var(--warm-border) !important;
+  color: var(--warm-muted) !important;
+}
+
+/* Kartu & kedalaman shadow cokelat lembut */
 html.warm .bg-white,
 html.warm .bg-white\/85,
 html.warm .bg-white\/95 {
-  background-color: #fffbf2 !important;
+  background-color: var(--warm-card) !important;
 }
+
+html.warm .shadow-sm,
+html.warm .shadow-md,
+html.warm .shadow-lg,
+html.warm .shadow-xl,
+html.warm .shadow-2xl {
+  box-shadow: 0 6px 18px rgba(120, 72, 20, 0.08) !important;
+}
+
+/* Tint sand/peach hangat untuk kotak angka kecil & surface sekunder */
 html.warm .bg-slate-100,
 html.warm .bg-slate-50\/80,
-html.warm .bg-slate-50\/70 {
-  background-color: #efe5d1 !important;
+html.warm .bg-slate-50\/70,
+html.warm .bg-slate-50\/60,
+html.warm .bg-slate-50\/50 {
+  background-color: var(--warm-sand) !important;
 }
+
+/* Border cokelat muda hangat */
 html.warm .border-slate-200,
-html.warm .border-slate-100 {
-  border-color: #e4d7be !important;
+html.warm .border-slate-100,
+html.warm .border-slate-300 {
+  border-color: var(--warm-border) !important;
 }
+
 html.warm .divide-slate-100 > :not([hidden]) ~ :not([hidden]) {
-  border-color: #e8dcc6 !important;
+  border-color: var(--warm-border) !important;
 }
-html.warm .text-slate-900 {
-  color: #2f261b !important;
+
+/* Tipografi cokelat hangat (tanpa hitam/abu murni) */
+html.warm .text-slate-900,
+html.warm .text-slate-800,
+html.warm .text-slate-700 {
+  color: var(--warm-text) !important;
 }
+
 html.warm .text-slate-600,
-html.warm .text-slate-500 {
-  color: #6b5d49 !important;
+html.warm .text-slate-500,
+html.warm .text-slate-400 {
+  color: var(--warm-muted) !important;
 }
-html.warm header {
-  background-color: rgba(255, 251, 242, 0.92) !important;
+
+/* Angka lebih ramah di mode warm (Plus Jakarta Sans + tabular-nums) */
+html.warm .font-mono {
+  font-family: var(--font-sans) !important;
+  font-variant-numeric: tabular-nums !important;
 }
-html.warm aside {
-  background-color: #fffaf0 !important;
+
+/* Ganti aksen biru dingin → Terracotta Warm (#C2410C) */
+html.warm .bg-edua-navy {
+  background: linear-gradient(135deg, #c2410c 0%, #ea580c 100%) !important;
+  color: #fffbf5 !important;
 }
-html.warm main {
-  filter: sepia(0.06);
+
+html.warm .hover\:bg-edua-navy-dark:hover,
+html.warm .hover\:bg-edua-navy:hover {
+  background: #9a3412 !important;
+  color: #fffbf5 !important;
+}
+
+html.warm .bg-edua-navy-soft,
+html.warm .hover\:bg-edua-navy-soft:hover {
+  background-color: #f9e8db !important;
+  color: #9a3412 !important;
+}
+
+html.warm .text-edua-navy {
+  color: #9a3412 !important;
+}
+
+/* Ikon di sidebar bernuansa cokelat hangat */
+html.warm aside nav a:not(.bg-edua-navy) svg {
+  color: #7c6248 !important;
+}
+html.warm aside nav a.bg-edua-navy svg {
+  color: #fffbf5 !important;
+}
+
+/* Status warna hangat selaras (sage, merah bata, amber) */
+html.warm .text-emerald-700,
+html.warm .text-emerald-600 {
+  color: var(--warm-positive) !important;
+}
+html.warm .bg-emerald-50 {
+  background-color: #e9f2ec !important;
+}
+html.warm .bg-emerald-500,
+html.warm .bg-emerald-600 {
+  background-color: var(--warm-positive) !important;
+}
+
+html.warm .text-edua-red {
+  color: var(--warm-negative) !important;
+}
+html.warm .bg-edua-red-soft {
+  background-color: #f9e6e4 !important;
+}
+html.warm .bg-edua-red {
+  background-color: var(--warm-negative) !important;
+}
+html.warm .border-t-edua-red {
+  border-top-color: var(--warm-negative) !important;
+}
+html.warm .border-t-emerald-500 {
+  border-top-color: var(--warm-positive) !important;
+}
+
+html.warm .text-amber-800,
+html.warm .text-amber-700 {
+  color: var(--warm-warning) !important;
+}
+html.warm .bg-amber-50 {
+  background-color: #fbf0da !important;
+}
+
+/* Form controls */
+html.warm input,
+html.warm select,
+html.warm textarea {
+  color: var(--warm-text) !important;
+  border-color: var(--warm-border) !important;
+}
+html.warm input:focus,
+html.warm select:focus,
+html.warm textarea:focus {
+  border-color: var(--warm-accent) !important;
 }
