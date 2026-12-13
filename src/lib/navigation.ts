@@ -36,6 +36,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { labelId: 'Schedule Board', labelEn: 'Schedule Board', path: '/schedule-board', icon: 'Calendar', phase: 'Fase 2' },
       { labelId: 'Substitute Tutor', labelEn: 'Substitute Requests', path: '/substitutes', icon: 'Repeat', phase: 'Fase 2' },
       { labelId: 'Jurnal Mengajar', labelEn: 'Teaching Journal', path: '/journals', icon: 'BookOpen', phase: 'Fase 2' },
+      { labelId: 'Ulasan & Libur', labelEn: 'Reviews & Holidays', path: '/reviews', icon: 'CheckSquare', phase: 'Fase 5' },
       { labelId: 'Master Akademik', labelEn: 'Academic Master', path: '/academic-master', icon: 'GraduationCap', phase: 'Fase 1' },
     ],
   },
@@ -60,6 +61,8 @@ export const NAV_GROUPS: NavGroup[] = [
     groupEn: 'Finance & Accounting',
     items: [
       { labelId: 'Tagihan & Pembayaran', labelEn: 'Billing & Payments', path: '/billing', icon: 'CreditCard', phase: 'Fase 3' },
+      { labelId: 'Paket & Kuota', labelEn: 'Packages & Quotas', path: '/packages', icon: 'FileText', phase: 'Fase 3' },
+      { labelId: 'Penjualan Lain & Stok', labelEn: 'Other Income & Stock', path: '/other-income', icon: 'TrendingUp', phase: 'Fase 3' },
       { labelId: 'Payroll & Slip Gaji', labelEn: 'Payroll & Slips', path: '/payroll', icon: 'Wallet', phase: 'Fase 3' },
       { labelId: 'Jurnal & Buku Besar', labelEn: 'Journal & Ledger', path: '/accounting/journal', icon: 'Scale', phase: 'Fase 4' },
       { labelId: 'Laba Rugi & Neraca', labelEn: 'P&L & Balance Sheet', path: '/accounting/reports', icon: 'BarChart3', phase: 'Fase 4' },

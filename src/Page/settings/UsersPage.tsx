@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { UserCog, Plus, KeyRound, CheckCircle2, AlertCircle } from 'lucide-react';
+import { UserCog, Plus, KeyRound, CheckCircle2, AlertCircle, Eye, EyeOff } from 'lucide-react';
 import { api } from '@/services/api';
 
 interface UserRow {
@@ -18,6 +18,9 @@ export function UsersPage() {
   const [roles, setRoles] = useState<RoleRow[]>([]);
   const [form, setForm] = useState({ nama_lengkap: '', email: '', telepon: '', password: '', peran_id: '' });
   const [pwForm, setPwForm] = useState({ password_lama: '', password_baru: '' });
+  const [showNewUserPw, setShowNewUserPw] = useState(false);
+  const [showOldPw, setShowOldPw] = useState(false);
+  const [showNewPw, setShowNewPw] = useState(false);
   const [toast, setToast] = useState<{ type: 'ok' | 'err'; msg: string } | null>(null);
 
   const notify = (type: 'ok' | 'err', msg: string) => {
@@ -100,7 +103,12 @@ export function UsersPage() {
             <h2 className="text-sm font-bold">Tambah Pengguna Baru</h2>
             <input required placeholder="Nama Lengkap *" value={form.nama_lengkap} onChange={(e) => setForm({ ...form, nama_lengkap: e.target.value })} className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800" />
             <input required type="email" placeholder="Email *" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800" />
-            <input required type="password" minLength={6} placeholder="Kata Sandi (min. 6) *" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800" />
+            <div className="relative">
+              <input required type={showNewUserPw ? 'text' : 'password'} minLength={6} placeholder="Kata Sandi (min. 6) *" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2 pl-3 pr-10 text-sm dark:border-slate-700 dark:bg-slate-800" />
+              <button type="button" onClick={() => setShowNewUserPw((v) => !v)} title={showNewUserPw ? 'Sembunyikan' : 'Lihat'} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-edua-navy">
+                {showNewUserPw ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+              </button>
+            </div>
             <select required value={form.peran_id} onChange={(e) => setForm({ ...form, peran_id: e.target.value })} className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold dark:border-slate-700 dark:bg-slate-800">
               <option value="">-- Pilih Peran / Role * --</option>
               {roles.map((r) => <option key={r.id} value={r.id}>{r.nama}</option>)}
@@ -112,8 +120,18 @@ export function UsersPage() {
 
           <form onSubmit={handleChangePw} className="space-y-3 rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
             <h2 className="flex items-center gap-2 text-sm font-bold"><KeyRound className="h-4 w-4 text-edua-red" /> Ganti Kata Sandi Saya</h2>
-            <input required type="password" placeholder="Kata sandi lama" value={pwForm.password_lama} onChange={(e) => setPwForm({ ...pwForm, password_lama: e.target.value })} className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800" />
-            <input required type="password" minLength={6} placeholder="Kata sandi baru (min. 6)" value={pwForm.password_baru} onChange={(e) => setPwForm({ ...pwForm, password_baru: e.target.value })} className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800" />
+            <div className="relative">
+              <input required type={showOldPw ? 'text' : 'password'} placeholder="Kata sandi lama" value={pwForm.password_lama} onChange={(e) => setPwForm({ ...pwForm, password_lama: e.target.value })} className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2 pl-3 pr-10 text-sm dark:border-slate-700 dark:bg-slate-800" />
+              <button type="button" onClick={() => setShowOldPw((v) => !v)} title={showOldPw ? 'Sembunyikan' : 'Lihat'} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-edua-navy">
+                {showOldPw ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+              </button>
+            </div>
+            <div className="relative">
+              <input required type={showNewPw ? 'text' : 'password'} minLength={6} placeholder="Kata sandi baru (min. 6)" value={pwForm.password_baru} onChange={(e) => setPwForm({ ...pwForm, password_baru: e.target.value })} className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2 pl-3 pr-10 text-sm dark:border-slate-700 dark:bg-slate-800" />
+              <button type="button" onClick={() => setShowNewPw((v) => !v)} title={showNewPw ? 'Sembunyikan' : 'Lihat'} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-edua-navy">
+                {showNewPw ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+              </button>
+            </div>
             <button className="w-full rounded-xl bg-edua-red py-2.5 text-xs font-bold text-white hover:bg-edua-red-dark">
               Perbarui Kata Sandi
             </button>

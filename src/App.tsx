@@ -22,6 +22,9 @@ import { BillingPage } from '@/Page/finance/BillingPage';
 import { AccountingJournalPage } from '@/Page/finance/AccountingJournalPage';
 import { AccountingReportsPage } from '@/Page/finance/AccountingReportsPage';
 import { PayrollPage } from '@/Page/finance/PayrollPage';
+import { PackagesPage } from '@/Page/finance/PackagesPage';
+import { OtherIncomePage } from '@/Page/finance/OtherIncomePage';
+import { ReviewsAndHolidaysPage } from '@/Page/schedule/ReviewsAndHolidaysPage';
 import { KioskPage } from '@/Page/attendance/KioskPage';
 import { GpsAttendancePage } from '@/Page/attendance/GpsAttendancePage';
 import { StudentPortalPage } from '@/Page/portal/StudentPortalPage';
@@ -51,12 +54,15 @@ function ProtectedApp() {
         <Route path="/schedule-board" element={<ScheduleBoardPage />} />
         <Route path="/substitutes" element={<SubstituteRequestsPage />} />
         <Route path="/journals" element={<TeachingJournalPage />} />
+        <Route path="/reviews" element={<ReviewsAndHolidaysPage />} />
         <Route path="/academic-master" element={<AcademicMasterPage />} />
         <Route path="/students" element={<StudentsPage />} />
         <Route path="/tutors" element={<TutorsPage />} />
         <Route path="/kiosk" element={<KioskPage />} />
         <Route path="/gps-attendance" element={<GpsAttendancePage />} />
         <Route path="/billing" element={<BillingPage />} />
+        <Route path="/packages" element={<PackagesPage />} />
+        <Route path="/other-income" element={<OtherIncomePage />} />
         <Route path="/payroll" element={<PayrollPage />} />
         <Route path="/accounting/journal" element={<AccountingJournalPage />} />
         <Route path="/accounting/reports" element={<AccountingReportsPage />} />

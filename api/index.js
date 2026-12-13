@@ -69,6 +69,19 @@ import {
   togglePengguna,
   changePassword,
 } from './controllers/systemController.js';
+import multer from 'multer';
+import {
+  listPaket,
+  createPaket,
+  enrollSiswaPaket,
+  listOtherIncome,
+  createBarang,
+  recordPenjualanLain,
+  listReviewsAndHolidays,
+  createHoliday,
+  deleteHoliday,
+  createReview,
+} from './controllers/extraModulesController.js';
 import { verifyToken } from './middleware/authMiddleware.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -169,6 +182,29 @@ app.get('/api/pengguna', verifyToken, listPengguna);
 app.post('/api/pengguna', verifyToken, createPengguna);
 app.patch('/api/pengguna/:id/toggle', verifyToken, togglePengguna);
 app.put('/api/auth/change-password', verifyToken, changePassword);
+
+// Paket Belajar & Enrollment, Other Income & Stok, Hari Libur, Two-Way Reviews
+app.get('/api/paket', verifyToken, listPaket);
+app.post('/api/paket', verifyToken, createPaket);
+app.post('/api/paket/enroll', verifyToken, enrollSiswaPaket);
+
+app.get('/api/other-income', verifyToken, listOtherIncome);
+app.post('/api/other-income/barang', verifyToken, createBarang);
+app.post('/api/other-income/jual', verifyToken, recordPenjualanLain);
+
+app.get('/api/reviews-holidays', verifyToken, listReviewsAndHolidays);
+app.post('/api/holidays', verifyToken, createHoliday);
+app.delete('/api/holidays/:id', verifyToken, deleteHoliday);
+app.post('/api/reviews', verifyToken, createReview);
+
+// Upload file statis via Multer ke api/static/uploads (sesuai tech.md)
+const uploadDir = path.join(__dirname, 'static/uploads');
+if (!fs.existsSync(uploadDir)) fs.mkdirSync(uploadDir, { recursive: true });
+const upload = multer({ dest: uploadDir, limits: { fileSize: 5 * 1024 * 1024 } });
+app.post('/api/upload', verifyToken, upload.single('file'), (req, res) => {
+  if (!req.file) return res.status(400).json({ message: 'File tidak ditemukan.' });
+  return res.status(201).json({ url: `/static/uploads/${req.file.filename}`, originalName: req.file.originalname });
+});
 
 // Payroll Otomatis & Front-Desk Kiosk
 app.get('/api/keuangan/payroll', verifyToken, getPayrollSummary);
