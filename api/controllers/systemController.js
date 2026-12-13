@@ -135,3 +135,45 @@ export async function getTodoHub(_req, res) {
     return res.status(500).json({ message: 'Gagal memuat ringkasan tugas harian.' });
   }
 }
+
+// --- PORTAL MANDIRI SISWA / WALI (Kode Akses 6 Digit) ---
+export async function getStudentPortal(req, res) {
+  const code = String(req.body?.kode_akses || '').trim();
+  if (!/^\d{6}$/.test(code)) {
+    return res.status(400).json({ message: 'Masukkan tepat 6 digit kode akses wali.' });
+  }
+
+  try {
+    const [[siswa]] = await pool.query(
+      `SELECT id, nis, nama_lengkap, asal_sekolah, jenjang_kelas, status
+       FROM siswa WHERE kode_akses_wali = ? LIMIT 1`,
+      [code]
+    );
+    if (!siswa) {
+      return res.status(404).json({ message: 'Kode akses tidak ditemukan.' });
+    }
+
+    const [sesi] = await pool.query(
+      `SELECT sk.id, sk.waktu_mulai, sk.waktu_selesai, sk.status, sk.catatan,
+              m.nama AS nama_mapel, ta.nama_lengkap AS nama_tutor
+       FROM sesi_kelas sk
+       JOIN mata_pelajaran m ON m.id = sk.mapel_id
+       JOIN tutor ta ON ta.id = sk.tutor_aktual_id
+       WHERE sk.siswa_id = ?
+       ORDER BY sk.waktu_mulai DESC
+       LIMIT 20`,
+      [siswa.id]
+    );
+
+    const [tagihan] = await pool.query(
+      `SELECT id, nomor_tagihan, total_tagihan, total_dibayar, jatuh_tempo, status
+       FROM tagihan WHERE siswa_id = ? ORDER BY id DESC LIMIT 10`,
+      [siswa.id]
+    );
+
+    return res.json({ siswa, sesi, tagihan });
+  } catch (err) {
+    console.error('[PORTAL] getStudentPortal:', err);
+    return res.status(500).json({ message: 'Gagal memuat portal siswa.' });
+  }
+}

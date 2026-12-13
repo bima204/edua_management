@@ -120,7 +120,7 @@
 ## Fase 5 — Ekosistem, Portal, Integrasi & Final QA
 - [ ] **WhatsApp Gateway Multi-Vendor** (Fonnte adapter + Template Notif per event: daftar, h-1 jadwal, tagihan, bayar lunas, slip gaji, ultah)
 - [ ] **Two-Way Reviews** (Student ↔ Tutor) & **Mini LMS** ringan (materi, tugas/PR, rapor perkembangan)
-- [ ] **Portal Mandiri** (Portal Siswa/Wali dengan kode akses 6 digit & Portal Tutor)
+- [x] **Portal Mandiri** (`src/Page/portal/StudentPortalPage.tsx` di `/portal` — cek jadwal, catatan belajar, & tagihan pakai kode akses wali 6 digit) *(menyusul: Portal Tutor)*
 - [ ] **Google Calendar Two-Way Sync** & **Front Page Builder** publik
 - [ ] **AI Assistant** (adapter Gemini/Claude/OpenAI untuk ringkasan rapor & tanya data operasional)
 - [ ] **Guided Onboarding 6 Langkah** + **PWA Install Prompt**

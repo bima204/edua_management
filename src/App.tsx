@@ -23,6 +23,7 @@ import { AccountingReportsPage } from '@/Page/finance/AccountingReportsPage';
 import { PayrollPage } from '@/Page/finance/PayrollPage';
 import { KioskPage } from '@/Page/attendance/KioskPage';
 import { GpsAttendancePage } from '@/Page/attendance/GpsAttendancePage';
+import { StudentPortalPage } from '@/Page/portal/StudentPortalPage';
 
 function ProtectedApp() {
   const { user, loading } = useAuth();
@@ -75,6 +76,7 @@ export default function App() {
             <Routes>
               <Route path="/login" element={<LoginPage />} />
               <Route path="/daftar" element={<PublicDaftarPage />} />
+              <Route path="/portal" element={<StudentPortalPage />} />
               <Route path="/*" element={<ProtectedApp />} />
             </Routes>
           </BrowserRouter>

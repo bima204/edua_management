@@ -61,6 +61,7 @@ import {
   listJurnalMengajar,
   saveJurnalMengajar,
   getTodoHub,
+  getStudentPortal,
 } from './controllers/systemController.js';
 import { verifyToken } from './middleware/authMiddleware.js';
 
@@ -167,6 +168,7 @@ app.get('/api/jurnal-mengajar', verifyToken, listJurnalMengajar);
 app.put('/api/jurnal-mengajar/:id', verifyToken, saveJurnalMengajar);
 app.get('/api/todo', verifyToken, getTodoHub);
 app.post('/api/public/intake', createPublicIntake);
+app.post('/api/public/portal', getStudentPortal);
 app.get('/api/public/areas', async (_req, res) => {
   const [rows] = await pool.query('SELECT id, nama_area, latitude, longitude, radius_meter, keterangan FROM area_presensi ORDER BY id');
   res.json({ areas: rows });
