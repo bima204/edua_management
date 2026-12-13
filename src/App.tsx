@@ -4,6 +4,7 @@ import { LanguageProvider } from '@/services/languageContext';
 import { AuthProvider, useAuth } from '@/services/authContext';
 import { AppShell } from '@/components/common/AppShell';
 import { DashboardPage } from '@/Page/dashboard/DashboardPage';
+import { OwnerDashboardPage } from '@/Page/dashboard/OwnerDashboardPage';
 import { TodoPage } from '@/Page/dashboard/TodoPage';
 import { LoginPage } from '@/Page/auth/LoginPage';
 import { AcademicMasterPage } from '@/Page/master/AcademicMasterPage';
@@ -47,6 +48,10 @@ function ProtectedApp() {
     <AppShell>
       <Routes>
         <Route path="/" element={<DashboardPage />} />
+        <Route
+          path="/owner"
+          element={user.roleSlug === 'owner' ? <OwnerDashboardPage /> : <Navigate to="/" replace />}
+        />
         <Route path="/todo" element={<TodoPage />} />
         <Route path="/leads" element={<LeadsPage />} />
         <Route path="/intake-form" element={<IntakeFormPage />} />

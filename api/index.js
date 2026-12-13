@@ -6,7 +6,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import { pool, verifyDatabase } from './database.js';
 import { ensureDefaultAdmin, login, getMe } from './controllers/authController.js';
-import { getDashboardSummary } from './controllers/dashboardController.js';
+import { getDashboardSummary, getOwnerOverview } from './controllers/dashboardController.js';
 import {
   getMasterOverview,
   createTahunAjaran,
@@ -93,7 +93,7 @@ import {
   receiveExamResult,
   listExamResults,
 } from './controllers/ecosystemController.js';
-import { verifyToken } from './middleware/authMiddleware.js';
+import { verifyToken, requireRoles } from './middleware/authMiddleware.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 dotenv.config({ path: path.resolve(__dirname, '../.env') });
@@ -134,6 +134,7 @@ app.get('/api/auth/me', verifyToken, getMe);
 
 // Dashboard
 app.get('/api/dashboard/summary', verifyToken, getDashboardSummary);
+app.get('/api/dashboard/owner', verifyToken, requireRoles('owner'), getOwnerOverview);
 
 // Master Data (terproteksi JWT)
 app.get('/api/master/overview', verifyToken, getMasterOverview);

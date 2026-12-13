@@ -4,7 +4,7 @@ import {
   LayoutDashboard, CheckSquare, TrendingUp, FileText, Calendar, Repeat,
   BookOpen, GraduationCap, Users, UserCheck, Tablet, MapPin, CreditCard,
   Wallet, Scale, BarChart3, Settings, ShieldCheck, PanelLeftClose,
-  PanelLeftOpen, Search, Sun, Moon, Bell, LogOut, ChevronDown,
+  PanelLeftOpen, Search, Sun, Moon, Bell, LogOut, ChevronDown, Crown,
 } from 'lucide-react';
 import { NAV_GROUPS } from '@/lib/navigation';
 import { api } from '@/services/api';
@@ -173,6 +173,28 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
 
         <nav className="sidebar-scroll flex-1 overflow-y-auto px-2.5 py-3">
+          {/* Menu Paling Atas khusus Owner: Dashboard Keseluruhan Cabang */}
+          {isOwner && (
+            <div className="mb-2 border-b border-slate-100 pb-2 dark:border-slate-800">
+              <NavLink
+                to="/owner"
+                title={collapsed ? 'Dashboard Owner' : undefined}
+                className={({ isActive }) =>
+                  `flex items-center rounded-xl text-sm font-bold transition ${
+                    collapsed ? 'justify-center px-2 py-2.5' : 'gap-2.5 px-3 py-2.5'
+                  } ${
+                    isActive
+                      ? 'bg-edua-red text-white shadow-sm shadow-edua-red/25'
+                      : 'bg-edua-red-soft text-edua-red hover:bg-edua-red hover:text-white dark:bg-red-950/40 dark:text-red-300'
+                  }`
+                }
+              >
+                <Crown className="h-[18px] w-[18px] shrink-0" />
+                {!collapsed && <span className="truncate">Dashboard Owner</span>}
+              </NavLink>
+            </div>
+          )}
+
           {NAV_GROUPS.map((group, idx) => {
             const isMain = group.groupId === 'Utama';
             const isOpen = isMain || collapsed || !!openGroups[group.groupId];

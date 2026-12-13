@@ -62,3 +62,73 @@ export async function getDashboardSummary(_req, res) {
     return res.status(500).json({ message: 'Gagal memuat ringkasan dashboard dari MySQL.' });
   }
 }
+
+/**
+ * Dashboard Eksekutif khusus Owner — perbandingan live seluruh cabang & pusat.
+ */
+export async function getOwnerOverview(_req, res) {
+  try {
+    const [branches] = await pool.query(`
+      SELECT
+        c.id, c.kode, c.nama, c.alamat, c.telepon,
+        (SELECT COUNT(*) FROM siswa s WHERE s.cabang_id = c.id AND s.status = 'aktif') AS siswa_aktif,
+        (SELECT COUNT(*) FROM tutor t WHERE t.cabang_id = c.id AND t.status_aktif = 1) AS tutor_aktif,
+        (SELECT COUNT(*) FROM prospek p WHERE p.cabang_id = c.id AND p.tahap NOT IN ('bergabung','batal')) AS prospek_terbuka,
+        (SELECT COUNT(*) FROM sesi_kelas sk WHERE sk.cabang_id = c.id AND DATE(sk.waktu_mulai) = CURDATE()) AS sesi_hari_ini,
+        (SELECT COALESCE(SUM(tg.total_tagihan - tg.total_dibayar), 0) FROM tagihan tg WHERE tg.cabang_id = c.id AND tg.status IN ('belum_lunas','sebagian')) AS tunggakan,
+        (SELECT COALESCE(SUM(dj.kredit - dj.debet), 0)
+           FROM jurnal_umum ju
+           JOIN detail_jurnal dj ON dj.jurnal_id = ju.id
+           JOIN bagan_akun ba ON ba.id = dj.akun_id
+           WHERE ju.cabang_id = c.id AND ba.tipe_akun = 'pendapatan') AS pemasukan,
+        (SELECT COALESCE(SUM(dj.debet - dj.kredit), 0)
+           FROM jurnal_umum ju
+           JOIN detail_jurnal dj ON dj.jurnal_id = ju.id
+           JOIN bagan_akun ba ON ba.id = dj.akun_id
+           WHERE ju.cabang_id = c.id AND ba.tipe_akun = 'beban') AS beban
+      FROM cabang c
+      WHERE c.status_aktif = 1
+      ORDER BY c.id ASC
+    `);
+
+    const formatted = branches.map((b) => {
+      const pemasukan = Number(b.pemasukan || 0);
+      const beban = Number(b.beban || 0);
+      return {
+        id: b.id,
+        kode: b.kode,
+        nama: b.nama,
+        alamat: b.alamat,
+        telepon: b.telepon,
+        siswaAktif: Number(b.siswa_aktif || 0),
+        tutorAktif: Number(b.tutor_aktif || 0),
+        prospekTerbuka: Number(b.prospek_terbuka || 0),
+        sesiHariIni: Number(b.sesi_hari_ini || 0),
+        tunggakan: Number(b.tunggakan || 0),
+        pemasukan,
+        beban,
+        labaBersih: pemasukan - beban,
+      };
+    });
+
+    const totals = formatted.reduce(
+      (acc, b) => ({
+        totalCabang: acc.totalCabang + 1,
+        siswaAktif: acc.siswaAktif + b.siswaAktif,
+        tutorAktif: acc.tutorAktif + b.tutorAktif,
+        prospekTerbuka: acc.prospekTerbuka + b.prospekTerbuka,
+        sesiHariIni: acc.sesiHariIni + b.sesiHariIni,
+        tunggakan: acc.tunggakan + b.tunggakan,
+        pemasukan: acc.pemasukan + b.pemasukan,
+        beban: acc.beban + b.beban,
+        labaBersih: acc.labaBersih + b.labaBersih,
+      }),
+      { totalCabang: 0, siswaAktif: 0, tutorAktif: 0, prospekTerbuka: 0, sesiHariIni: 0, tunggakan: 0, pemasukan: 0, beban: 0, labaBersih: 0 }
+    );
+
+    return res.json({ totals, branches: formatted });
+  } catch (err) {
+    console.error('[OWNER_DASHBOARD] error:', err);
+    return res.status(500).json({ message: 'Gagal memuat ringkasan owner.' });
+  }
+}

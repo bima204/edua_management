@@ -7,13 +7,13 @@
 USE `edua_management`;
 
 INSERT INTO `cabang` (`kode`, `nama`, `alamat`, `telepon`, `zona_waktu`)
-VALUES ('PUSAT', 'EduA Indonesia — Pusat', '', '', 'Asia/Jakarta')
+VALUES ('PUSAT', 'EduA Indonesia - Pusat', '', '', 'Asia/Jakarta')
 ON DUPLICATE KEY UPDATE `nama` = VALUES(`nama`);
 
 SET @cabang_id = (SELECT `id` FROM `cabang` WHERE `kode` = 'PUSAT' LIMIT 1);
 
 INSERT INTO `peran` (`kode`, `nama`, `deskripsi`, `peran_sistem`) VALUES
-  ('owner', 'Owner', 'Pemilik — akses penuh, memantau & berpindah antar pusat dan semua cabang', 1),
+  ('owner', 'Owner', 'Pemilik - akses penuh, memantau & berpindah antar pusat dan semua cabang', 1),
   ('admin_pusat', 'Admin Pusat', 'Mengelola operasional kantor pusat', 1),
   ('admin_cabang', 'Admin Cabang', 'Mengelola operasional satu cabang tertentu', 1)
 ON DUPLICATE KEY UPDATE `nama` = VALUES(`nama`), `deskripsi` = VALUES(`deskripsi`);
