@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Wallet, CheckCircle2, AlertCircle, Banknote, Printer } from 'lucide-react';
+import { Wallet, CheckCircle2, AlertCircle, Banknote, Printer, Download } from 'lucide-react';
+import * as XLSX from 'xlsx';
 import { api } from '@/services/api';
 import { formatRupiah } from '@/lib/format';
 
@@ -53,6 +54,25 @@ export function PayrollPage() {
 
   const totalAll = rows.reduce((a, b) => a + b.total_honor, 0);
 
+  const exportPayrollExcel = () => {
+    const wb = XLSX.utils.book_new();
+    const sheetData = [
+      ['NIP', 'Nama Tutor', 'Status Kepegawaian', 'Akun Beban', 'Sesi Aktual', 'Sesi Substitute', 'Total Honor (Rp)'],
+      ...rows.map((r) => [
+        r.nip,
+        r.nama_lengkap,
+        r.status_kepegawaian,
+        `${r.kode_akun_beban} - ${r.nama_akun_beban}`,
+        r.jumlah_sesi,
+        r.sesi_pengganti_diambil,
+        r.total_honor,
+      ]),
+      ['', 'TOTAL', '', '', '', '', totalAll],
+    ];
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(sheetData), `Payroll ${bulan}`);
+    XLSX.writeFile(wb, `Payroll_EduA_${bulan}.xlsx`);
+  };
+
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
@@ -76,6 +96,12 @@ export function PayrollPage() {
             }}
             className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold dark:border-slate-700 dark:bg-slate-900"
           />
+          <button
+            onClick={exportPayrollExcel}
+            className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-2 text-xs font-bold text-white hover:bg-emerald-700 print:hidden"
+          >
+            <Download className="h-3.5 w-3.5" /> Export Excel
+          </button>
           <button
             onClick={() => window.print()}
             className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-bold hover:bg-slate-50 print:hidden dark:border-slate-700 dark:bg-slate-900"

@@ -22,6 +22,21 @@ export async function getDashboardSummary(_req, res) {
       'SELECT id, nama AS name, status_aktif AS is_active FROM sumber_prospek ORDER BY id ASC'
     );
 
+    // Data tren arus kas REAL dari jurnal_umum + detail_jurnal (6 bulan terakhir)
+    const [cashflow] = await pool.query(`
+      SELECT
+        DATE_FORMAT(ju.tanggal_jurnal, '%Y-%m') AS bulan_key,
+        DATE_FORMAT(ju.tanggal_jurnal, '%b %y') AS bulan,
+        COALESCE(SUM(CASE WHEN ba.tipe_akun = 'pendapatan' THEN dj.kredit - dj.debet ELSE 0 END), 0) AS pemasukan,
+        COALESCE(SUM(CASE WHEN ba.tipe_akun = 'beban' THEN dj.debet - dj.kredit ELSE 0 END), 0) AS beban
+      FROM jurnal_umum ju
+      JOIN detail_jurnal dj ON dj.jurnal_id = ju.id
+      JOIN bagan_akun ba ON ba.id = dj.akun_id
+      WHERE ju.tanggal_jurnal >= DATE_SUB(CURDATE(), INTERVAL 6 MONTH)
+      GROUP BY bulan_key, bulan
+      ORDER BY bulan_key ASC
+    `);
+
     return res.json({
       kpis: {
         activeStudents: Number(counts?.siswa_aktif ?? 0),
@@ -36,6 +51,11 @@ export async function getDashboardSummary(_req, res) {
       },
       programs,
       leadSources,
+      cashflow: cashflow.map((c) => ({
+        bulan: c.bulan,
+        pemasukan: Number(c.pemasukan || 0),
+        beban: Number(c.beban || 0),
+      })),
     });
   } catch (err) {
     console.error('[DASHBOARD] summary error:', err);

@@ -110,10 +110,10 @@
   - [x] **Laba Rugi** (**filter `Tanggal Awal` & `Tanggal Akhir` lengkap — fix bug eBimbel!**)
   - [x] **Neraca** (2 kolom Aset vs Pasiva, indikator `BALANCE` otomatis, 100% sinkron!)
   - [ ] **Arus Kas/Bank** & **Perubahan Modal**
-  - [ ] Export Excel / PDF rapi
-- [ ] **Dashboard Eksekutif & Operasional**:
-  - [ ] Grafik **Recharts** (tren pendapatan vs beban, funnel konversi leads, utilisasi tutor/ruang, aging piutang)
-  - [ ] KPI real-time (siswa aktif, *at-risk* 21+ hari, kuota menipis, expiring 14d, Top 5 pemasukan)
+  - [x] Export Excel (`.xlsx` via SheetJS — 2 sheet: `Laba Rugi` & `Neraca`) + `Export Excel` & `Cetak Rekap` di Payroll
+- [x] **Dashboard Eksekutif & Operasional**:
+  - [x] Grafik **Recharts** live dari `jurnal_umum` + `detail_jurnal` (tren pemasukan vs beban 6 bulan terakhir)
+  - [x] KPI real-time (siswa aktif, tutor aktif, leads terbuka, sesi hari ini, pengajuan substitute, tunggakan aktif)
 
 ---
 

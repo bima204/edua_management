@@ -28,16 +28,8 @@ interface DashboardRes {
     outstandingAmount: number;
   };
   programs: Array<{ id: number; name: string; default_tutor_fee: number }>;
+  cashflow: Array<{ bulan: string; pemasukan: number; beban: number }>;
 }
-
-const CHART_PREVIEW = [
-  { bulan: 'Jul', pemasukan: 12500000, beban: 7200000 },
-  { bulan: 'Agu', pemasukan: 15800000, beban: 8100000 },
-  { bulan: 'Sep', pemasukan: 18400000, beban: 8900000 },
-  { bulan: 'Okt', pemasukan: 17900000, beban: 9000000 },
-  { bulan: 'Nov', pemasukan: 21200000, beban: 9800000 },
-  { bulan: 'Des', pemasukan: 23600000, beban: 10400000 },
-];
 
 export function DashboardPage() {
   const [health, setHealth] = useState<HealthRes | null>(null);
@@ -110,24 +102,30 @@ export function DashboardPage() {
         <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 lg:col-span-2">
           <div className="mb-4 flex items-center justify-between">
             <div>
-              <h2 className="text-base font-bold">Tren Arus Kas (Preview Grafik)</h2>
-              <p className="text-xs text-slate-500">Data contoh visual — akan otomatis terhubung ke ledger akuntansi di Fase 4</p>
+              <h2 className="text-base font-bold">Tren Arus Kas (Live MySQL Ledger)</h2>
+              <p className="text-xs text-slate-500">Dihitung langsung dari <code className="font-mono">jurnal_umum</code> & <code className="font-mono">detail_jurnal</code></p>
             </div>
-            <span className="rounded-full bg-edua-navy-soft px-2.5 py-1 text-[11px] font-semibold text-edua-navy dark:bg-slate-800 dark:text-blue-300">
-              Recharts
+            <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">
+              Real-Time
             </span>
           </div>
           <div className="h-64 w-full">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={CHART_PREVIEW}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-                <XAxis dataKey="bulan" tick={{ fontSize: 12 }} />
-                <YAxis tick={{ fontSize: 11 }} tickFormatter={(v) => `${Number(v) / 1000000}jt`} />
-                <Tooltip formatter={(val) => formatRupiah(Number(val))} />
-                <Bar dataKey="pemasukan" name="Pemasukan" fill="#203989" radius={[6, 6, 0, 0]} />
-                <Bar dataKey="beban" name="Beban" fill="#E41A2C" radius={[6, 6, 0, 0]} />
-              </BarChart>
-            </ResponsiveContainer>
+            {(summary?.cashflow ?? []).length === 0 ? (
+              <div className="flex h-full items-center justify-center rounded-xl border border-dashed border-slate-200 text-center text-xs text-slate-400 dark:border-slate-700">
+                Belum ada transaksi jurnal. Catat pembayaran di menu Tagihan atau posting jurnal manual untuk melihat grafik arus kas real-time!
+              </div>
+            ) : (
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={summary?.cashflow ?? []}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+                  <XAxis dataKey="bulan" tick={{ fontSize: 12 }} />
+                  <YAxis tick={{ fontSize: 11 }} tickFormatter={(v) => `${Number(v) / 1000000}jt`} />
+                  <Tooltip formatter={(val) => formatRupiah(Number(val))} />
+                  <Bar dataKey="pemasukan" name="Pemasukan" fill="#203989" radius={[6, 6, 0, 0]} />
+                  <Bar dataKey="beban" name="Beban" fill="#E41A2C" radius={[6, 6, 0, 0]} />
+                </BarChart>
+              </ResponsiveContainer>
+            )}
           </div>
         </div>
 

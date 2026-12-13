@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { BarChart3, CheckCircle2, AlertTriangle, RefreshCw } from 'lucide-react';
+import { BarChart3, CheckCircle2, AlertTriangle, RefreshCw, Download } from 'lucide-react';
+import * as XLSX from 'xlsx';
 import { api } from '@/services/api';
 import { formatDateID, formatRupiah } from '@/lib/format';
 
@@ -29,6 +30,31 @@ export function AccountingReportsPage() {
   const load = async () => {
     const res = await api.get<LaporanRes>('/akuntansi/laporan', { params: { tgl_awal: tglAwal, tgl_akhir: tglAkhir } });
     setData(res.data);
+  };
+
+  const exportExcel = () => {
+    if (!data) return;
+    const wb = XLSX.utils.book_new();
+    const lrSheet = [
+      ['KATEGORI', 'KODE AKUN', 'NAMA AKUN', 'SALDO (Rp)'],
+      ...data.labaRugi.pendapatan.map((a) => ['Pendapatan', a.kode_akun, a.nama_akun, a.saldo]),
+      ['TOTAL', '', 'Total Pendapatan', data.labaRugi.totalPendapatan],
+      ...data.labaRugi.beban.map((a) => ['Beban', a.kode_akun, a.nama_akun, a.saldo]),
+      ['TOTAL', '', 'Total Beban', data.labaRugi.totalBeban],
+      ['LABA/RUGI', '', 'Laba / (Rugi) Bersih', data.labaRugi.labaBersih],
+    ];
+    const nrSheet = [
+      ['KELOMPOK', 'KODE AKUN', 'NAMA AKUN', 'SALDO (Rp)'],
+      ...data.neraca.aset.map((a) => ['Aset', a.kode_akun, a.nama_akun, a.saldo]),
+      ['TOTAL', '', 'Total Aset', data.neraca.totalAset],
+      ...data.neraca.kewajiban.map((a) => ['Kewajiban', a.kode_akun, a.nama_akun, a.saldo]),
+      ...data.neraca.modal.map((a) => ['Modal', a.kode_akun, a.nama_akun, a.saldo]),
+      ['Modal', '', 'Laba / (Rugi) Berjalan', data.neraca.labaBerjalan],
+      ['TOTAL', '', 'Total Pasiva', data.neraca.totalPasiva],
+    ];
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(lrSheet), 'Laba Rugi');
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(nrSheet), 'Neraca');
+    XLSX.writeFile(wb, `Laporan_Keuangan_EduA_${tglAwal}_sd_${tglAkhir}.xlsx`);
   };
 
   useEffect(() => {
@@ -67,6 +93,13 @@ export function AccountingReportsPage() {
             className="inline-flex items-center gap-1.5 rounded-xl bg-edua-navy px-3 py-1.5 text-xs font-bold text-white hover:bg-edua-navy-dark"
           >
             <RefreshCw className="h-3.5 w-3.5" /> Filter
+          </button>
+          <button
+            onClick={exportExcel}
+            disabled={!data}
+            className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-emerald-700 disabled:opacity-50"
+          >
+            <Download className="h-3.5 w-3.5" /> Export Excel
           </button>
         </div>
       </div>
