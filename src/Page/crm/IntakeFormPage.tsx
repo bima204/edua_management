@@ -103,7 +103,7 @@ export function IntakeFormPage() {
           <div className="w-full max-w-xs rounded-[2rem] border-8 border-slate-900 bg-white p-5 shadow-2xl dark:border-slate-700 dark:bg-slate-900">
             <div className="mb-4 text-center">
               <img
-                src="/logo-edua.jpeg"
+                src="/logo-edua.png"
                 alt="EduA"
                 onError={(e) => { e.currentTarget.style.display = 'none'; }}
                 className="mx-auto mb-2 h-11 w-11 rounded-xl object-cover"

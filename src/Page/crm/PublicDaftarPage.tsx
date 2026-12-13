@@ -28,7 +28,7 @@ export function PublicDaftarPage() {
       <div className="w-full max-w-md rounded-3xl border border-slate-200 bg-white p-7 shadow-xl dark:border-slate-800 dark:bg-slate-900">
         <div className="mb-6 text-center">
           <img
-            src="/logo-edua.jpeg"
+            src="/logo-edua.png"
             alt="EduA Indonesia"
             onError={(e) => { e.currentTarget.style.display = 'none'; }}
             className="mx-auto mb-3 h-14 w-14 rounded-2xl object-cover ring-1 ring-slate-200"

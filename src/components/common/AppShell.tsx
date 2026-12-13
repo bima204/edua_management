@@ -152,12 +152,12 @@ export function AppShell({ children }: { children: ReactNode }) {
         <div className="flex h-16 items-center border-b border-slate-100 px-3 dark:border-slate-800">
           <div className={`flex items-center gap-2.5 overflow-hidden ${collapsed ? 'mx-auto' : ''}`}>
             <img
-              src="/logo-edua.jpeg"
+              src="/logo-edua.png"
               alt="EduA Indonesia"
               onError={(e) => {
                 e.currentTarget.style.display = 'none';
               }}
-              className="h-9 w-9 shrink-0 rounded-lg bg-white object-contain p-0.5 ring-1 ring-slate-200 dark:ring-slate-700"
+              className="h-9 w-9 shrink-0 object-contain"
             />
             {!collapsed && (
               <div className="min-w-0 leading-tight">

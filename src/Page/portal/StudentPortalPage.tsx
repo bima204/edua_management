@@ -37,7 +37,7 @@ export function StudentPortalPage() {
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
             <img
-              src="/logo-edua.jpeg"
+              src="/logo-edua.png"
               alt="EduA"
               onError={(e) => { e.currentTarget.style.display = 'none'; }}
               className="h-10 w-10 rounded-xl object-cover ring-1 ring-slate-200"

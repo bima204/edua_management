@@ -78,12 +78,12 @@ export function LoginPage() {
           {/* Pojok Kiri Atas: Logo melayang langsung tanpa kotak pembatas */}
           <div className="flex items-center gap-3">
             <img
-              src="/logo-edua.jpeg"
+              src="/logo-edua.png"
               alt="EduA Indonesia"
               onError={(e) => {
                 e.currentTarget.style.display = 'none';
               }}
-              className="h-11 w-11 rounded-xl bg-transparent object-contain mix-blend-multiply"
+              className="h-11 w-11 object-contain"
             />
             <span className="text-lg font-extrabold tracking-tight text-[#1D3587]">
               Edu<span className="text-[#E41A2C]">A</span> Management
