@@ -1,6 +1,8 @@
 import { useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Lock, Mail, ArrowRight, AlertCircle, CheckCircle2, Eye, EyeOff } from 'lucide-react';
+import {
+  Lock, Mail, ArrowRight, AlertCircle, CheckCircle2, Eye, EyeOff, Loader2,
+} from 'lucide-react';
 import { useAuth } from '@/services/authContext';
 
 const FEATURE_PILLS = [
@@ -23,11 +25,12 @@ export function LoginPage() {
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setError('');
+    setInfoMsg('');
     setSubmitting(true);
     try {
-      await login(email, password);
+      await login(email.trim(), password);
       if (rememberMe) {
-        localStorage.setItem('edua_remember_email', email);
+        localStorage.setItem('edua_remember_email', email.trim());
       } else {
         localStorage.removeItem('edua_remember_email');
       }
@@ -44,132 +47,128 @@ export function LoginPage() {
 
   return (
     <div
-      className="relative flex min-h-screen w-full overflow-hidden"
+      className="relative flex min-h-screen w-full items-center overflow-hidden"
       style={{
         background:
-          'radial-gradient(circle at 12% 18%, rgba(219, 234, 254, 0.95) 0%, rgba(255, 255, 255, 0.9) 45%, rgba(254, 226, 226, 0.55) 100%)',
+          'linear-gradient(135deg, #EFF6FF 0%, #FFFFFF 48%, #FFF1F2 100%)',
       }}
     >
-      {/* Gelombang cahaya melengkung dengan saturasi lembut yang tegas */}
+      {/* Gelombang bersih bernuansa biru & merah EduA */}
       <svg
         viewBox="0 0 1440 320"
         preserveAspectRatio="none"
         aria-hidden="true"
-        className="pointer-events-none fixed inset-x-0 bottom-0 h-60 w-full opacity-90 sm:h-80"
+        className="pointer-events-none fixed inset-x-0 bottom-0 h-52 w-full sm:h-64"
       >
         <defs>
-          <linearGradient id="eduaWave1" x1="0%" y1="0%" x2="100%" y2="0%">
-            <stop offset="0%" stopColor="#1D3587" stopOpacity="0.22" />
-            <stop offset="50%" stopColor="#4F46E5" stopOpacity="0.14" />
-            <stop offset="100%" stopColor="#E41A2C" stopOpacity="0.18" />
+          <linearGradient id="eduaWaveClean1" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stopColor="#1D3587" stopOpacity="0.16" />
+            <stop offset="60%" stopColor="#3B82F6" stopOpacity="0.10" />
+            <stop offset="100%" stopColor="#E41A2C" stopOpacity="0.12" />
           </linearGradient>
-          <linearGradient id="eduaWave2" x1="0%" y1="0%" x2="100%" y2="0%">
-            <stop offset="0%" stopColor="#60A5FA" stopOpacity="0.32" />
-            <stop offset="55%" stopColor="#A78BFA" stopOpacity="0.18" />
-            <stop offset="100%" stopColor="#FB7185" stopOpacity="0.24" />
+          <linearGradient id="eduaWaveClean2" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stopColor="#93C5FD" stopOpacity="0.28" />
+            <stop offset="100%" stopColor="#FECDD3" stopOpacity="0.25" />
           </linearGradient>
         </defs>
         <path
-          fill="url(#eduaWave1)"
-          d="M0,192L60,181.3C120,171,240,149,360,165.3C480,181,600,235,720,240C840,245,960,203,1080,181.3C1200,160,1320,160,1380,160L1440,160L1440,320L0,320Z"
+          fill="url(#eduaWaveClean1)"
+          d="M0,192L80,181.3C160,171,320,149,480,165.3C640,181,800,235,960,240C1120,245,1280,203,1360,181.3L1440,160L1440,320L0,320Z"
         />
         <path
-          fill="url(#eduaWave2)"
-          d="M0,256L80,234.7C160,213,320,171,480,181.3C640,192,800,256,960,261.3C1120,267,1280,213,1360,186.7L1440,160L1440,320L0,320Z"
+          fill="url(#eduaWaveClean2)"
+          d="M0,256L80,240C160,224,320,192,480,197.3C640,203,800,245,960,250.7C1120,256,1280,224,1360,208L1440,192L1440,320L0,320Z"
         />
       </svg>
 
-      {/* Container Utama */}
-      <div className="relative z-10 mx-auto flex w-full max-w-6xl flex-col justify-between px-6 py-8 lg:flex-row lg:items-center lg:gap-16 lg:px-12">
-        {/* Sisi Kiri — Branding & Hero Visual */}
-        <div className="flex flex-1 flex-col justify-center lg:min-h-[560px]">
-          <div className="my-8 lg:my-0 lg:-mt-6">
-            <img
-              src="/logo-edua.png"
-              alt="EduA Indonesia"
-              onError={(e) => {
-                e.currentTarget.style.display = 'none';
-              }}
-              className="-ml-6 h-48 w-auto object-contain sm:-ml-8 sm:h-56"
-            />
-            <div className="-mt-10 flex items-center gap-3 sm:-mt-12">
-              <span className="h-[3px] w-9 rounded-full bg-[#E41A2C]" />
-              <span className="text-xs font-extrabold uppercase tracking-[0.28em] text-[#1D3587]">
-                Management System
-              </span>
-            </div>
-            <p className="mt-2.5 max-w-lg text-lg font-medium leading-relaxed text-slate-600 sm:text-xl">
-              Platform Manajemen Bimbingan Belajar Terpadu
-            </p>
+      {/* Container lebih lebar & dua kolom sejajar vertikal */}
+      <div className="relative z-10 mx-auto grid w-full max-w-7xl items-center gap-12 px-6 py-12 lg:grid-cols-12 lg:gap-16 lg:px-14">
+        {/* Sisi Kiri — Branding & Ringkasan Fitur */}
+        <div className="flex flex-col items-start lg:col-span-7">
+          <img
+            src="/logo-edua.png"
+            alt="EduA Indonesia"
+            onError={(e) => {
+              e.currentTarget.style.display = 'none';
+            }}
+            className="-ml-5 h-52 w-auto object-contain sm:-ml-7 sm:h-60"
+          />
 
-            {/* Floating Feature Pill Badges — lebih ringkas & rapat */}
-            <div className="mt-6 flex flex-col items-start gap-2">
-              {FEATURE_PILLS.map((label) => (
-                <div
-                  key={label}
-                  className="inline-flex items-center gap-2.5 rounded-full border border-white/95 bg-white/95 px-4 py-2 text-sm font-semibold text-slate-700 shadow-md shadow-blue-900/10 ring-1 ring-blue-100/80 backdrop-blur-md transition hover:-translate-y-0.5 hover:shadow-lg"
-                >
-                  <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-500" />
-                  <span>{label}</span>
-                </div>
-              ))}
+          <div className="-mt-6 space-y-2.5 sm:-mt-8">
+            <div className="text-sm font-extrabold uppercase tracking-[0.22em] text-[#1D3587]">
+              Management System
             </div>
+            <h1 className="max-w-xl text-2xl font-bold leading-snug text-slate-800 sm:text-3xl">
+              Platform Manajemen Bimbingan Belajar Terpadu
+            </h1>
+          </div>
+
+          <div className="mt-7 flex flex-col items-start gap-2.5">
+            {FEATURE_PILLS.map((label) => (
+              <div
+                key={label}
+                className="inline-flex items-center gap-2.5 rounded-full border border-slate-200/80 bg-white/95 px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-sm shadow-blue-900/5 transition hover:-translate-y-0.5 hover:shadow-md"
+              >
+                <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
+                <span>{label}</span>
+              </div>
+            ))}
           </div>
         </div>
 
-        {/* Sisi Kanan — Kartu Form Melayang + Ambient Glow */}
-        <div className="relative w-full lg:w-[440px] lg:shrink-0">
+        {/* Sisi Kanan — Kartu Login */}
+        <div className="relative w-full lg:col-span-5">
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -inset-4 -z-10 rounded-[2rem] opacity-70 blur-2xl"
+            className="pointer-events-none absolute -inset-4 -z-10 rounded-[2rem] opacity-60 blur-2xl"
             style={{
               background:
-                'radial-gradient(circle at 20% 20%, rgba(29, 53, 135, 0.22), transparent 60%), radial-gradient(circle at 80% 85%, rgba(228, 26, 44, 0.16), transparent 60%)',
+                'radial-gradient(circle at 20% 20%, rgba(29, 53, 135, 0.18), transparent 60%), radial-gradient(circle at 80% 85%, rgba(228, 26, 44, 0.12), transparent 60%)',
             }}
           />
-          <div className="rounded-2xl border border-white/80 bg-white/95 p-8 shadow-2xl shadow-blue-950/15 backdrop-blur-md sm:p-10">
+          <div className="rounded-2xl border border-slate-200/70 bg-white p-8 shadow-2xl shadow-blue-950/10 sm:p-10">
             <h2 className="text-2xl font-extrabold tracking-tight text-slate-900">
               Masuk ke <span className="text-[#E41A2C]">Edu</span>
               <span className="text-[#1D3587]">A</span>
             </h2>
-            <p className="mt-1.5 text-sm text-slate-500">
+            <p className="mt-1.5 text-sm text-slate-600">
               Gunakan akun terdaftar untuk mengakses workspace.
             </p>
 
             {error && (
-              <div className="mt-5 flex items-center gap-2 rounded-xl bg-red-50 px-3.5 py-2.5 text-xs font-semibold text-[#E41A2C]">
-                <AlertCircle className="h-4 w-4 shrink-0" />
+              <div className="mt-5 flex items-start gap-2.5 rounded-xl border border-red-200 bg-red-50 px-3.5 py-3 text-[13px] font-semibold text-[#C81E1E]">
+                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
                 <span>{error}</span>
               </div>
             )}
 
             {infoMsg && (
-              <div className="mt-5 rounded-xl bg-blue-50 px-3.5 py-2.5 text-xs font-medium text-[#1D3587]">
+              <div className="mt-5 rounded-xl border border-blue-200 bg-blue-50 px-3.5 py-3 text-[13px] font-medium text-[#1D3587]">
                 {infoMsg}
               </div>
             )}
 
-            <form onSubmit={handleSubmit} className="mt-7 space-y-4">
+            <form onSubmit={handleSubmit} className="mt-7 space-y-5">
               <div>
-                <label className="mb-1.5 block text-xs font-bold text-slate-600">
+                <label className="mb-1.5 block text-sm font-semibold text-slate-700">
                   Email
                 </label>
                 <div className="relative">
-                  <Mail className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                  <Mail className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
                   <input
                     type="email"
                     required
                     placeholder="nama@edua.id"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    className="w-full rounded-xl bg-slate-100/90 py-3 pl-10 pr-4 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:bg-slate-100 focus:ring-2 focus:ring-[#1D3587]/25"
+                    className="w-full rounded-xl border border-slate-200 bg-slate-50/70 py-3 pl-10 pr-4 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-[#1D3587] focus:bg-white focus:ring-4 focus:ring-[#1D3587]/12"
                   />
                 </div>
               </div>
 
               <div>
-                <div className="mb-1.5 flex items-center justify-between">
-                  <label className="text-xs font-bold text-slate-600">
+                <div className="mb-1.5 flex items-center justify-between gap-2">
+                  <label className="text-sm font-semibold text-slate-700">
                     Kata Sandi
                   </label>
                   <button
@@ -177,34 +176,34 @@ export function LoginPage() {
                     onClick={() =>
                       setInfoMsg('Silakan hubungi Owner EduA untuk reset kata sandi akun Anda.')
                     }
-                    className="text-xs font-semibold text-[#1D3587] hover:underline"
+                    className="text-[13px] font-semibold text-[#1D3587] hover:underline"
                   >
                     Lupa kata sandi?
                   </button>
                 </div>
                 <div className="relative">
-                  <Lock className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                  <Lock className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
                   <input
                     type={showPassword ? 'text' : 'password'}
                     required
                     placeholder="Masukkan kata sandi"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    className="w-full rounded-xl bg-slate-100/90 py-3 pl-10 pr-11 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:bg-slate-100 focus:ring-2 focus:ring-[#1D3587]/25"
+                    className="w-full rounded-xl border border-slate-200 bg-slate-50/70 py-3 pl-10 pr-11 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-[#1D3587] focus:bg-white focus:ring-4 focus:ring-[#1D3587]/12"
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword((prev) => !prev)}
                     title={showPassword ? 'Sembunyikan kata sandi' : 'Lihat kata sandi'}
                     aria-label={showPassword ? 'Sembunyikan kata sandi' : 'Lihat kata sandi'}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg p-1 text-slate-400 transition hover:text-[#1D3587]"
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-lg p-1.5 text-slate-500 transition hover:bg-slate-100 hover:text-[#1D3587]"
                   >
                     {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                   </button>
                 </div>
               </div>
 
-              <label className="flex cursor-pointer items-center gap-2 pt-0.5 text-xs font-medium text-slate-600">
+              <label className="inline-flex cursor-pointer items-center gap-2.5 py-1 text-sm font-medium text-slate-700 select-none">
                 <input
                   type="checkbox"
                   checked={rememberMe}
@@ -217,14 +216,23 @@ export function LoginPage() {
               <button
                 type="submit"
                 disabled={submitting}
-                className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#1D3587] to-[#2B52C4] py-3 text-sm font-bold text-white shadow-lg shadow-blue-900/25 transition hover:brightness-110 active:scale-[0.99] disabled:opacity-60"
+                className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#1D3587] to-[#2B52C4] py-3.5 text-sm font-bold text-white shadow-lg shadow-blue-900/25 transition hover:brightness-110 active:scale-[0.99] disabled:opacity-65"
               >
-                {submitting ? 'Memproses...' : 'Masuk'}
-                {!submitting && <ArrowRight className="h-4 w-4" />}
+                {submitting ? (
+                  <>
+                    <Loader2 className="h-4 w-4 animate-spin" /> Memproses...
+                  </>
+                ) : (
+                  <>
+                    Masuk <ArrowRight className="h-4 w-4" />
+                  </>
+                )}
               </button>
             </form>
-            <div className="mt-6 text-center text-xs font-medium text-slate-400">
-              © 2026 EduA Indonesia
+
+            <div className="mt-6 space-y-1.5 border-t border-slate-100 pt-5 text-center text-xs text-slate-600">
+              <p>Butuh bantuan akses? Hubungi pengelola pusat EduA.</p>
+              <p className="font-medium text-slate-500">© 2026 EduA Indonesia</p>
             </div>
           </div>
         </div>
