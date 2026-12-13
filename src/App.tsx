@@ -9,6 +9,7 @@ import { LoginPage } from '@/Page/auth/LoginPage';
 import { AcademicMasterPage } from '@/Page/master/AcademicMasterPage';
 import { AuditLogPage } from '@/Page/settings/AuditLogPage';
 import { SettingsPage } from '@/Page/settings/SettingsPage';
+import { UsersPage } from '@/Page/settings/UsersPage';
 import { StudentsPage } from '@/Page/people/StudentsPage';
 import { TutorsPage } from '@/Page/people/TutorsPage';
 import { LeadsPage } from '@/Page/crm/LeadsPage';
@@ -59,6 +60,7 @@ function ProtectedApp() {
         <Route path="/payroll" element={<PayrollPage />} />
         <Route path="/accounting/journal" element={<AccountingJournalPage />} />
         <Route path="/accounting/reports" element={<AccountingReportsPage />} />
+        <Route path="/users" element={<UsersPage />} />
         <Route path="/settings" element={<SettingsPage />} />
         <Route path="/audit-logs" element={<AuditLogPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />

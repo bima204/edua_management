@@ -69,6 +69,7 @@ export const NAV_GROUPS: NavGroup[] = [
     groupId: 'Pengaturan',
     groupEn: 'Settings',
     items: [
+      { labelId: 'Manajemen Pengguna', labelEn: 'Users & Security', path: '/users', icon: 'Users', phase: 'Fase 1' },
       { labelId: 'Branding & Words', labelEn: 'Branding & Words', path: '/settings', icon: 'Settings', phase: 'Fase 1' },
       { labelId: 'Audit Trail', labelEn: 'Audit Trail', path: '/audit-logs', icon: 'ShieldCheck', phase: 'Fase 1' },
     ],

@@ -40,7 +40,7 @@
 - [x] Buat utilitas format lokal Indonesia global (`src/lib/format.ts`: `dd/mm/yyyy`, 24 jam, `Rp` dinamis — **tanpa hardcoded `$` atau `mm/dd/yyyy`**)
 - [x] Siapkan endpoint dasar `api/` (`GET /api/health`, `POST /api/auth/login`, `GET /api/dashboard/summary`, `GET /api/master/overview`) + entry point cPanel `app.js`
 - [x] Setup **Auth & RBAC** di Frontend:
-  - [x] Halaman Login (`src/Page/auth/LoginPage.tsx`), Logout, Proteksi Route (`AuthContext`) *(menyusul: Ganti Password)*
+  - [x] Halaman Login (`src/Page/auth/LoginPage.tsx`), Logout, Proteksi Route (`AuthContext`), **Ganti Password** (`src/Page/settings/UsersPage.tsx`)
   - [ ] Middleware permission per modul (`view/create/update/delete/approve/export`)
   - [x] **Audit Trail** (`log_audit` — service `auditLogger.js` + halaman `AuditLogPage.tsx`, mencatat user, aksi, diff JSON, browser, OS, IP)
 - [ ] Setup upload file statis via **Multer** ke `api/static/uploads/` & `api/static/receipts/` (sesuai `tech.md`, opsi migrasi S3/R2 saat production)
@@ -106,10 +106,10 @@
   - [x] Form `+ Jurnal Manual` (`src/Page/finance/AccountingJournalPage.tsx`) untuk beban operasional, gaji, & penyesuaian
 - [ ] **Laporan Keuangan Resmi (Single Source of Truth)** (`src/Page/finance/AccountingReportsPage.tsx`):
   - [x] **Jurnal Umum** (nomor referensi unik `JRN-...`)
-  - [ ] **Buku Besar**
+  - [x] **Buku Besar** (`Ledger` dengan saldo berjalan per akun)
   - [x] **Laba Rugi** (**filter `Tanggal Awal` & `Tanggal Akhir` lengkap — fix bug eBimbel!**)
   - [x] **Neraca** (2 kolom Aset vs Pasiva, indikator `BALANCE` otomatis, 100% sinkron!)
-  - [ ] **Arus Kas/Bank** & **Perubahan Modal**
+  - [x] **Arus Kas/Bank** (Kas Masuk, Kas Keluar, Arus Kas Bersih + sheet Excel) *(menyusul: Perubahan Modal)*
   - [x] Export Excel (`.xlsx` via SheetJS — 2 sheet: `Laba Rugi` & `Neraca`) + `Export Excel` & `Cetak Rekap` di Payroll
 - [x] **Dashboard Eksekutif & Operasional**:
   - [x] Grafik **Recharts** live dari `jurnal_umum` + `detail_jurnal` (tren pemasukan vs beban 6 bulan terakhir)

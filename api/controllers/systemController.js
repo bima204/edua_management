@@ -177,3 +177,110 @@ export async function getStudentPortal(req, res) {
     return res.status(500).json({ message: 'Gagal memuat portal siswa.' });
   }
 }
+
+// --- MANAJEMEN PENGGUNA & GANTI PASSWORD ---
+import bcrypt from 'bcryptjs';
+
+export async function listPengguna(_req, res) {
+  try {
+    const [users] = await pool.query(
+      `SELECT u.id, u.nama_lengkap, u.email, u.telepon, u.status_kepegawaian, u.status_aktif, u.login_terakhir,
+              r.nama AS nama_peran, r.kode AS kode_peran
+       FROM pengguna u
+       JOIN peran r ON r.id = u.peran_id
+       ORDER BY u.id ASC`
+    );
+    const [roles] = await pool.query('SELECT id, kode, nama FROM peran ORDER BY id ASC');
+    return res.json({ users, roles });
+  } catch (err) {
+    console.error('[USERS] listPengguna:', err);
+    return res.status(500).json({ message: 'Gagal memuat daftar pengguna.' });
+  }
+}
+
+export async function createPengguna(req, res) {
+  const { nama_lengkap, email, telepon, password, peran_id, status_kepegawaian } = req.body || {};
+  if (!nama_lengkap || !email || !password || !peran_id) {
+    return res.status(400).json({ message: 'Nama, email, kata sandi, dan peran wajib diisi.' });
+  }
+  if (String(password).length < 6) {
+    return res.status(400).json({ message: 'Kata sandi minimal 6 karakter.' });
+  }
+
+  try {
+    const [[cabang]] = await pool.query('SELECT id FROM cabang ORDER BY id ASC LIMIT 1');
+    const hash = await bcrypt.hash(String(password), 10);
+    const [result] = await pool.query(
+      `INSERT INTO pengguna (cabang_id, peran_id, nama_lengkap, email, telepon, kata_sandi, status_kepegawaian, status_aktif)
+       VALUES (?, ?, ?, ?, ?, ?, ?, 1)`,
+      [req.user?.cabangId || cabang?.id || 1, Number(peran_id), nama_lengkap.trim(), email.trim().toLowerCase(), telepon || null, hash, status_kepegawaian || 'non_pegawai']
+    );
+
+    await recordAuditLog({
+      req,
+      modul: 'pengguna',
+      aksi: 'TAMBAH',
+      tipeEntitas: 'pengguna',
+      idEntitas: result.insertId,
+      keterangan: `Menambah pengguna ${nama_lengkap.trim()} (${email.trim()})`,
+    });
+
+    return res.status(201).json({ id: result.insertId, message: 'Pengguna berhasil ditambahkan!' });
+  } catch (err) {
+    if (err.code === 'ER_DUP_ENTRY') {
+      return res.status(409).json({ message: 'Email sudah terdaftar.' });
+    }
+    return res.status(500).json({ message: 'Gagal menambahkan pengguna.' });
+  }
+}
+
+export async function togglePengguna(req, res) {
+  const id = Number(req.params.id);
+  if (id === Number(req.user?.sub)) {
+    return res.status(400).json({ message: 'Tidak dapat menonaktifkan akun sendiri.' });
+  }
+  try {
+    const [[row]] = await pool.query('SELECT id, nama_lengkap, status_aktif FROM pengguna WHERE id = ? LIMIT 1', [id]);
+    if (!row) return res.status(404).json({ message: 'Pengguna tidak ditemukan.' });
+
+    const next = row.status_aktif ? 0 : 1;
+    await pool.query('UPDATE pengguna SET status_aktif = ? WHERE id = ?', [next, id]);
+    await recordAuditLog({
+      req,
+      modul: 'pengguna',
+      aksi: 'UBAH_STATUS',
+      tipeEntitas: 'pengguna',
+      idEntitas: id,
+      keterangan: `Status pengguna ${row.nama_lengkap}: ${next ? 'Aktif' : 'Nonaktif'}`,
+    });
+    return res.json({ message: 'Status pengguna diperbarui.' });
+  } catch (err) {
+    return res.status(500).json({ message: 'Gagal memperbarui status pengguna.' });
+  }
+}
+
+export async function changePassword(req, res) {
+  const { password_lama, password_baru } = req.body || {};
+  if (!password_lama || !password_baru || String(password_baru).length < 6) {
+    return res.status(400).json({ message: 'Password lama wajib diisi dan password baru minimal 6 karakter.' });
+  }
+  try {
+    const [[user]] = await pool.query('SELECT id, kata_sandi, nama_lengkap FROM pengguna WHERE id = ? LIMIT 1', [req.user.sub]);
+    if (!user || !(await bcrypt.compare(String(password_lama), user.kata_sandi))) {
+      return res.status(400).json({ message: 'Password lama tidak sesuai.' });
+    }
+    const hash = await bcrypt.hash(String(password_baru), 10);
+    await pool.query('UPDATE pengguna SET kata_sandi = ? WHERE id = ?', [hash, user.id]);
+    await recordAuditLog({
+      req,
+      modul: 'autentikasi',
+      aksi: 'GANTI_PASSWORD',
+      tipeEntitas: 'pengguna',
+      idEntitas: user.id,
+      keterangan: `${user.nama_lengkap} mengganti kata sandi akun`,
+    });
+    return res.json({ message: 'Kata sandi berhasil diperbarui!' });
+  } catch (err) {
+    return res.status(500).json({ message: 'Gagal mengganti kata sandi.' });
+  }
+}

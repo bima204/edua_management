@@ -374,3 +374,72 @@ export async function getLaporanKeuangan(req, res) {
     return res.status(500).json({ message: 'Gagal menyusun laporan keuangan.' });
   }
 }
+
+// --- BUKU BESAR (General Ledger per akun dengan saldo berjalan) ---
+export async function getBukuBesar(req, res) {
+  try {
+    const akunId = Number(req.query.akun_id || 0);
+    const tglAwal = String(req.query.tgl_awal || `${new Date().getFullYear()}-01-01`);
+    const tglAkhir = String(req.query.tgl_akhir || new Date().toISOString().slice(0, 10));
+
+    const [akunList] = await pool.query(
+      'SELECT id, kode_akun, nama_akun, saldo_normal FROM bagan_akun WHERE is_header = 0 AND status_aktif = 1 ORDER BY kode_akun'
+    );
+
+    const targetAkun = akunId ? akunList.find((a) => a.id === akunId) : akunList[0];
+    if (!targetAkun) return res.json({ akunList, selected: null, rows: [] });
+
+    const [mutasi] = await pool.query(
+      `SELECT ju.tanggal_jurnal, ju.nomor_referensi, ju.keterangan, dj.debet, dj.kredit
+       FROM detail_jurnal dj
+       JOIN jurnal_umum ju ON ju.id = dj.jurnal_id
+       WHERE dj.akun_id = ? AND ju.tanggal_jurnal BETWEEN ? AND ?
+       ORDER BY ju.tanggal_jurnal ASC, ju.id ASC, dj.id ASC`,
+      [targetAkun.id, tglAwal, tglAkhir]
+    );
+
+    let saldo = 0;
+    const rows = mutasi.map((m) => {
+      const d = Number(m.debet || 0);
+      const k = Number(m.kredit || 0);
+      saldo += targetAkun.saldo_normal === 'debet' ? d - k : k - d;
+      return { ...m, debet: d, kredit: k, saldo_berjalan: saldo };
+    });
+
+    return res.json({ akunList, selected: targetAkun, rows, saldoAkhir: saldo });
+  } catch (err) {
+    console.error('[ACCOUNTING] getBukuBesar:', err);
+    return res.status(500).json({ message: 'Gagal memuat buku besar.' });
+  }
+}
+
+// --- ARUS KAS & BANK ---
+export async function getArusKas(req, res) {
+  try {
+    const tglAwal = String(req.query.tgl_awal || `${new Date().getFullYear()}-01-01`);
+    const tglAkhir = String(req.query.tgl_akhir || new Date().toISOString().slice(0, 10));
+
+    const [rows] = await pool.query(
+      `SELECT ju.tanggal_jurnal, ju.nomor_referensi, ju.keterangan,
+              ba.kode_akun, ba.nama_akun, dj.debet AS kas_masuk, dj.kredit AS kas_keluar
+       FROM detail_jurnal dj
+       JOIN jurnal_umum ju ON ju.id = dj.jurnal_id
+       JOIN bagan_akun ba ON ba.id = dj.akun_id
+       WHERE ba.kode_akun LIKE '1-101%' AND ju.tanggal_jurnal BETWEEN ? AND ?
+       ORDER BY ju.tanggal_jurnal ASC, ju.id ASC`,
+      [tglAwal, tglAkhir]
+    );
+
+    const totalMasuk = rows.reduce((a, b) => a + Number(b.kas_masuk || 0), 0);
+    const totalKeluar = rows.reduce((a, b) => a + Number(b.kas_keluar || 0), 0);
+    return res.json({
+      rows: rows.map((r) => ({ ...r, kas_masuk: Number(r.kas_masuk || 0), kas_keluar: Number(r.kas_keluar || 0) })),
+      totalMasuk,
+      totalKeluar,
+      arusKasBersih: totalMasuk - totalKeluar,
+    });
+  } catch (err) {
+    console.error('[ACCOUNTING] getArusKas:', err);
+    return res.status(500).json({ message: 'Gagal memuat arus kas.' });
+  }
+}

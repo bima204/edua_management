@@ -53,6 +53,8 @@ import {
   listJurnal,
   createJurnalManual,
   getLaporanKeuangan,
+  getBukuBesar,
+  getArusKas,
 } from './controllers/financeController.js';
 import { getPayrollSummary, payTutorPayroll, kioskCheckin } from './controllers/payrollController.js';
 import {
@@ -62,6 +64,10 @@ import {
   saveJurnalMengajar,
   getTodoHub,
   getStudentPortal,
+  listPengguna,
+  createPengguna,
+  togglePengguna,
+  changePassword,
 } from './controllers/systemController.js';
 import { verifyToken } from './middleware/authMiddleware.js';
 
@@ -155,6 +161,14 @@ app.post('/api/keuangan/tagihan/:id/bayar', verifyToken, recordPembayaran);
 app.get('/api/akuntansi/jurnal', verifyToken, listJurnal);
 app.post('/api/akuntansi/jurnal', verifyToken, createJurnalManual);
 app.get('/api/akuntansi/laporan', verifyToken, getLaporanKeuangan);
+app.get('/api/akuntansi/buku-besar', verifyToken, getBukuBesar);
+app.get('/api/akuntansi/arus-kas', verifyToken, getArusKas);
+
+// Pengguna & Ganti Password
+app.get('/api/pengguna', verifyToken, listPengguna);
+app.post('/api/pengguna', verifyToken, createPengguna);
+app.patch('/api/pengguna/:id/toggle', verifyToken, togglePengguna);
+app.put('/api/auth/change-password', verifyToken, changePassword);
 
 // Payroll Otomatis & Front-Desk Kiosk
 app.get('/api/keuangan/payroll', verifyToken, getPayrollSummary);
