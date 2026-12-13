@@ -230,9 +230,8 @@ export function LoginPage() {
               </button>
             </form>
 
-            <div className="mt-6 space-y-1.5 border-t border-slate-100 pt-5 text-center text-xs text-slate-600">
-              <p>Butuh bantuan akses? Hubungi pengelola pusat EduA.</p>
-              <p className="font-medium text-slate-500">© 2026 EduA Indonesia</p>
+            <div className="mt-6 border-t border-slate-100 pt-5 text-center text-xs font-medium text-slate-500">
+              © 2026 EduA Indonesia
             </div>
           </div>
         </div>

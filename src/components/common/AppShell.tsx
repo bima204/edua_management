@@ -4,7 +4,7 @@ import {
   LayoutDashboard, CheckSquare, TrendingUp, FileText, Calendar, Repeat,
   BookOpen, GraduationCap, Users, UserCheck, Tablet, MapPin, CreditCard,
   Wallet, Scale, BarChart3, Settings, ShieldCheck, PanelLeftClose,
-  PanelLeftOpen, Search, Sun, Moon, Bell, LogOut, ChevronDown, Building2,
+  PanelLeftOpen, Search, Sun, Moon, Bell, LogOut, ChevronDown, Building2, Eye,
 } from 'lucide-react';
 import { NAV_GROUPS } from '@/lib/navigation';
 import { api } from '@/services/api';
@@ -108,7 +108,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const toggleGroup = (groupId: string) => {
     setOpenGroups((prev) => ({ ...prev, [groupId]: !prev[groupId] }));
   };
-  const { dark, toggleTheme } = useTheme();
+  const { mode, toggleTheme } = useTheme();
   const { lang, setLang } = useLanguage();
   const { user, logout } = useAuth();
   const isOwner = user?.roleSlug === 'owner';
@@ -331,10 +331,26 @@ export function AppShell({ children }: { children: ReactNode }) {
             )}
             <button
               onClick={toggleTheme}
-              title="Toggle Dark / Light Mode"
-              className="rounded-xl border border-slate-200 p-2 text-slate-600 transition hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
+              title={
+                mode === 'light'
+                  ? 'Mode Terang — klik untuk Mode Hangat (Perlindungan Mata)'
+                  : mode === 'warm'
+                    ? 'Mode Hangat (Perlindungan Mata) — klik untuk Mode Gelap'
+                    : 'Mode Gelap — klik untuk Mode Terang'
+              }
+              className={`rounded-xl border p-2 transition ${
+                mode === 'warm'
+                  ? 'border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100'
+                  : 'border-slate-200 text-slate-600 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800'
+              }`}
             >
-              {dark ? <Sun className="h-4 w-4 text-amber-400" /> : <Moon className="h-4 w-4" />}
+              {mode === 'dark' ? (
+                <Moon className="h-4 w-4 text-blue-300" />
+              ) : mode === 'warm' ? (
+                <Eye className="h-4 w-4 text-amber-700" />
+              ) : (
+                <Sun className="h-4 w-4 text-amber-500" />
+              )}
             </button>
             <div className="relative" ref={notifRef}>
               <button

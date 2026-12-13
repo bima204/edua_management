@@ -45,3 +45,43 @@
 .page-enter {
   animation: page-enter 0.18s ease-out;
 }
+
+/* Mode Hangat / Perlindungan Mata — kurangi cahaya biru tanpa merusak kontras */
+html.warm body,
+html.warm .bg-slate-50 {
+  background-color: #f6efe0 !important;
+  color: #3a3022 !important;
+}
+html.warm .bg-white,
+html.warm .bg-white\/85,
+html.warm .bg-white\/95 {
+  background-color: #fffbf2 !important;
+}
+html.warm .bg-slate-100,
+html.warm .bg-slate-50\/80,
+html.warm .bg-slate-50\/70 {
+  background-color: #efe5d1 !important;
+}
+html.warm .border-slate-200,
+html.warm .border-slate-100 {
+  border-color: #e4d7be !important;
+}
+html.warm .divide-slate-100 > :not([hidden]) ~ :not([hidden]) {
+  border-color: #e8dcc6 !important;
+}
+html.warm .text-slate-900 {
+  color: #2f261b !important;
+}
+html.warm .text-slate-600,
+html.warm .text-slate-500 {
+  color: #6b5d49 !important;
+}
+html.warm header {
+  background-color: rgba(255, 251, 242, 0.92) !important;
+}
+html.warm aside {
+  background-color: #fffaf0 !important;
+}
+html.warm main {
+  filter: sepia(0.06);
+}
