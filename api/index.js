@@ -98,6 +98,22 @@ import {
   createPresensiStaf,
   deletePresensiStaf,
 } from './controllers/attendanceController.js';
+import {
+  receiveExamResultPush,
+  listAdminExamResults,
+  syncAdminExamResults,
+  getAdminExamIntegrationConfig,
+  updateAdminExamIntegrationConfig,
+} from './controllers/examIntegrationController.js';
+import {
+  receiveLandingPaymentPush,
+  listAdminLandingPayments,
+  syncAdminLandingPayments,
+  getAdminLandingIntegrationConfig,
+  updateAdminLandingIntegrationConfig,
+} from './controllers/landingIntegrationController.js';
+import { verifyLandingApiKey } from './middleware/landingApiKeyMiddleware.js';
+import { verifyExamApiKey } from './middleware/examApiKeyMiddleware.js';
 import { verifyToken, requireRoles } from './middleware/authMiddleware.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -228,6 +244,20 @@ app.post('/api/integrasi/api-keys', verifyToken, requireRoles('owner'), createAp
 app.delete('/api/integrasi/api-keys/:id', verifyToken, requireRoles('owner'), deleteApiKey);
 app.post('/api/integrasi/exam/results', verifyApiKey, receiveExamResult);
 app.get('/api/integrasi/exam/results', verifyToken, listExamResults);
+
+// Integrasi Hybrid EduA Exam (Push Webhook X-API-Key + Admin List, Config & Pull Sync)
+app.post('/api/integration/exam-results', verifyExamApiKey, receiveExamResultPush);
+app.get('/api/admin/exam-results', verifyToken, listAdminExamResults);
+app.post('/api/admin/exam-results/sync', verifyToken, syncAdminExamResults);
+app.get('/api/admin/exam-integration/config', verifyToken, getAdminExamIntegrationConfig);
+app.post('/api/admin/exam-integration/config', verifyToken, updateAdminExamIntegrationConfig);
+
+// Integrasi Hybrid Company Profile / Landing Page & Payment Gateway
+app.post('/api/integration/landing-payments', verifyLandingApiKey, receiveLandingPaymentPush);
+app.get('/api/admin/landing-payments', verifyToken, listAdminLandingPayments);
+app.post('/api/admin/landing-payments/sync', verifyToken, syncAdminLandingPayments);
+app.get('/api/admin/landing-integration/config', verifyToken, getAdminLandingIntegrationConfig);
+app.post('/api/admin/landing-integration/config', verifyToken, updateAdminLandingIntegrationConfig);
 
 // Upload file statis via Multer ke api/static/uploads (sesuai tech.md)
 const uploadDir = path.join(__dirname, 'static/uploads');
