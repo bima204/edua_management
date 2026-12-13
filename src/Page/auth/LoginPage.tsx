@@ -83,31 +83,31 @@ export function LoginPage() {
       <div className="relative z-10 mx-auto flex w-full max-w-6xl flex-col justify-between px-6 py-8 lg:flex-row lg:items-center lg:gap-16 lg:px-12">
         {/* Sisi Kiri — Branding & Hero Visual */}
         <div className="flex flex-1 flex-col justify-center lg:min-h-[560px]">
-          <div className="my-10 lg:my-0">
+          <div className="my-8 lg:my-0 lg:-mt-6">
             <img
               src="/logo-edua.png"
               alt="EduA Indonesia"
               onError={(e) => {
                 e.currentTarget.style.display = 'none';
               }}
-              className="h-44 w-auto object-contain sm:h-52"
+              className="-ml-6 h-48 w-auto object-contain sm:-ml-8 sm:h-56"
             />
-            <div className="mt-2 flex items-center gap-3">
+            <div className="-mt-10 flex items-center gap-3 sm:-mt-12">
               <span className="h-[3px] w-9 rounded-full bg-[#E41A2C]" />
               <span className="text-xs font-extrabold uppercase tracking-[0.28em] text-[#1D3587]">
                 Management System
               </span>
             </div>
-            <p className="mt-5 max-w-lg text-lg font-medium leading-relaxed text-slate-600 sm:text-xl">
+            <p className="mt-2.5 max-w-lg text-lg font-medium leading-relaxed text-slate-600 sm:text-xl">
               Platform Manajemen Bimbingan Belajar Terpadu
             </p>
 
-            {/* Floating Feature Pill Badges — kontras border & shadow lembut tegas */}
-            <div className="mt-8 flex flex-col items-start gap-2.5">
+            {/* Floating Feature Pill Badges — lebih ringkas & rapat */}
+            <div className="mt-6 flex flex-col items-start gap-2">
               {FEATURE_PILLS.map((label) => (
                 <div
                   key={label}
-                  className="inline-flex items-center gap-2.5 rounded-full border border-white/95 bg-white/95 px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-md shadow-blue-900/10 ring-1 ring-blue-100/80 backdrop-blur-md transition hover:-translate-y-0.5 hover:shadow-lg"
+                  className="inline-flex items-center gap-2.5 rounded-full border border-white/95 bg-white/95 px-4 py-2 text-sm font-semibold text-slate-700 shadow-md shadow-blue-900/10 ring-1 ring-blue-100/80 backdrop-blur-md transition hover:-translate-y-0.5 hover:shadow-lg"
                 >
                   <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-500" />
                   <span>{label}</span>
