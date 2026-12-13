@@ -18,6 +18,50 @@ import {
   deleteProgramBelajar,
   getAuditLogs,
 } from './controllers/masterController.js';
+import {
+  listSiswa,
+  createSiswa,
+  updateSiswaStatus,
+  deleteSiswa,
+  listTutor,
+  createTutor,
+  toggleTutorActive,
+  deleteTutor,
+} from './controllers/peopleController.js';
+import {
+  listProspek,
+  createProspek,
+  createPublicIntake,
+  updateTahapProspek,
+  convertProspekToSiswa,
+  deleteProspek,
+} from './controllers/crmController.js';
+import {
+  listSesi,
+  createSesi,
+  updateStatusSesi,
+  deleteSesi,
+  listPengganti,
+  createPengganti,
+  completePengganti,
+  rejectPengganti,
+} from './controllers/scheduleController.js';
+import {
+  listTagihan,
+  createTagihan,
+  recordPembayaran,
+  listJurnal,
+  createJurnalManual,
+  getLaporanKeuangan,
+} from './controllers/financeController.js';
+import { getPayrollSummary, payTutorPayroll, kioskCheckin } from './controllers/payrollController.js';
+import {
+  getSettings,
+  updateSettings,
+  listJurnalMengajar,
+  saveJurnalMengajar,
+  getTodoHub,
+} from './controllers/systemController.js';
 import { verifyToken } from './middleware/authMiddleware.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -72,6 +116,61 @@ app.delete('/api/master/program-belajar/:id', verifyToken, deleteProgramBelajar)
 
 // Audit Trail
 app.get('/api/audit-logs', verifyToken, getAuditLogs);
+
+// Direktori Siswa & Tutor
+app.get('/api/siswa', verifyToken, listSiswa);
+app.post('/api/siswa', verifyToken, createSiswa);
+app.patch('/api/siswa/:id/status', verifyToken, updateSiswaStatus);
+app.delete('/api/siswa/:id', verifyToken, deleteSiswa);
+
+app.get('/api/tutor', verifyToken, listTutor);
+app.post('/api/tutor', verifyToken, createTutor);
+app.patch('/api/tutor/:id/toggle', verifyToken, toggleTutorActive);
+app.delete('/api/tutor/:id', verifyToken, deleteTutor);
+
+// CRM Leads Pipeline
+app.get('/api/prospek', verifyToken, listProspek);
+app.post('/api/prospek', verifyToken, createProspek);
+app.patch('/api/prospek/:id/tahap', verifyToken, updateTahapProspek);
+app.post('/api/prospek/:id/convert', verifyToken, convertProspekToSiswa);
+app.delete('/api/prospek/:id', verifyToken, deleteProspek);
+
+// Schedule Board & Substitute Tutor (Pengalihan Honor Otomatis)
+app.get('/api/sesi', verifyToken, listSesi);
+app.post('/api/sesi', verifyToken, createSesi);
+app.patch('/api/sesi/:id/status', verifyToken, updateStatusSesi);
+app.delete('/api/sesi/:id', verifyToken, deleteSesi);
+
+app.get('/api/pengganti', verifyToken, listPengganti);
+app.post('/api/pengganti', verifyToken, createPengganti);
+app.post('/api/pengganti/:id/approve', verifyToken, completePengganti);
+app.post('/api/pengganti/:id/reject', verifyToken, rejectPengganti);
+
+// Keuangan & Akuntansi Double-Entry Anti-Bug
+app.get('/api/keuangan/tagihan', verifyToken, listTagihan);
+app.post('/api/keuangan/tagihan', verifyToken, createTagihan);
+app.post('/api/keuangan/tagihan/:id/bayar', verifyToken, recordPembayaran);
+
+app.get('/api/akuntansi/jurnal', verifyToken, listJurnal);
+app.post('/api/akuntansi/jurnal', verifyToken, createJurnalManual);
+app.get('/api/akuntansi/laporan', verifyToken, getLaporanKeuangan);
+
+// Payroll Otomatis & Front-Desk Kiosk
+app.get('/api/keuangan/payroll', verifyToken, getPayrollSummary);
+app.post('/api/keuangan/payroll/:tutorId/bayar', verifyToken, payTutorPayroll);
+app.post('/api/presensi/kiosk-checkin', kioskCheckin);
+
+// Pengaturan, Jurnal Mengajar & To-do Hub
+app.get('/api/pengaturan', verifyToken, getSettings);
+app.put('/api/pengaturan', verifyToken, updateSettings);
+app.get('/api/jurnal-mengajar', verifyToken, listJurnalMengajar);
+app.put('/api/jurnal-mengajar/:id', verifyToken, saveJurnalMengajar);
+app.get('/api/todo', verifyToken, getTodoHub);
+app.post('/api/public/intake', createPublicIntake);
+app.get('/api/public/areas', async (_req, res) => {
+  const [rows] = await pool.query('SELECT id, nama_area, latitude, longitude, radius_meter, keterangan FROM area_presensi ORDER BY id');
+  res.json({ areas: rows });
+});
 
 // Production: sajikan hasil build Vite dari dist/
 const distDir = path.resolve(__dirname, '../dist');

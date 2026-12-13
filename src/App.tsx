@@ -4,13 +4,25 @@ import { LanguageProvider } from '@/services/languageContext';
 import { AuthProvider, useAuth } from '@/services/authContext';
 import { AppShell } from '@/components/common/AppShell';
 import { DashboardPage } from '@/Page/dashboard/DashboardPage';
+import { TodoPage } from '@/Page/dashboard/TodoPage';
 import { LoginPage } from '@/Page/auth/LoginPage';
 import { AcademicMasterPage } from '@/Page/master/AcademicMasterPage';
 import { AuditLogPage } from '@/Page/settings/AuditLogPage';
-import { PlaceholderPage } from '@/Page/placeholder/PlaceholderPage';
-import { NAV_GROUPS } from '@/lib/navigation';
-
-const IMPLEMENTED_PATHS = new Set(['/', '/academic-master', '/audit-logs']);
+import { SettingsPage } from '@/Page/settings/SettingsPage';
+import { StudentsPage } from '@/Page/people/StudentsPage';
+import { TutorsPage } from '@/Page/people/TutorsPage';
+import { LeadsPage } from '@/Page/crm/LeadsPage';
+import { IntakeFormPage } from '@/Page/crm/IntakeFormPage';
+import { PublicDaftarPage } from '@/Page/crm/PublicDaftarPage';
+import { ScheduleBoardPage } from '@/Page/schedule/ScheduleBoardPage';
+import { SubstituteRequestsPage } from '@/Page/schedule/SubstituteRequestsPage';
+import { TeachingJournalPage } from '@/Page/schedule/TeachingJournalPage';
+import { BillingPage } from '@/Page/finance/BillingPage';
+import { AccountingJournalPage } from '@/Page/finance/AccountingJournalPage';
+import { AccountingReportsPage } from '@/Page/finance/AccountingReportsPage';
+import { PayrollPage } from '@/Page/finance/PayrollPage';
+import { KioskPage } from '@/Page/attendance/KioskPage';
+import { GpsAttendancePage } from '@/Page/attendance/GpsAttendancePage';
 
 function ProtectedApp() {
   const { user, loading } = useAuth();
@@ -27,23 +39,27 @@ function ProtectedApp() {
     return <Navigate to="/login" replace />;
   }
 
-  const placeholderRoutes = NAV_GROUPS.flatMap((g) => g.items).filter(
-    (i) => !IMPLEMENTED_PATHS.has(i.path)
-  );
-
   return (
     <AppShell>
       <Routes>
         <Route path="/" element={<DashboardPage />} />
+        <Route path="/todo" element={<TodoPage />} />
+        <Route path="/leads" element={<LeadsPage />} />
+        <Route path="/intake-form" element={<IntakeFormPage />} />
+        <Route path="/schedule-board" element={<ScheduleBoardPage />} />
+        <Route path="/substitutes" element={<SubstituteRequestsPage />} />
+        <Route path="/journals" element={<TeachingJournalPage />} />
         <Route path="/academic-master" element={<AcademicMasterPage />} />
+        <Route path="/students" element={<StudentsPage />} />
+        <Route path="/tutors" element={<TutorsPage />} />
+        <Route path="/kiosk" element={<KioskPage />} />
+        <Route path="/gps-attendance" element={<GpsAttendancePage />} />
+        <Route path="/billing" element={<BillingPage />} />
+        <Route path="/payroll" element={<PayrollPage />} />
+        <Route path="/accounting/journal" element={<AccountingJournalPage />} />
+        <Route path="/accounting/reports" element={<AccountingReportsPage />} />
+        <Route path="/settings" element={<SettingsPage />} />
         <Route path="/audit-logs" element={<AuditLogPage />} />
-        {placeholderRoutes.map((item) => (
-          <Route
-            key={item.path}
-            path={item.path}
-            element={<PlaceholderPage title={item.labelId} phase={item.phase} />}
-          />
-        ))}
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </AppShell>
@@ -58,6 +74,7 @@ export default function App() {
           <BrowserRouter>
             <Routes>
               <Route path="/login" element={<LoginPage />} />
+              <Route path="/daftar" element={<PublicDaftarPage />} />
               <Route path="/*" element={<ProtectedApp />} />
             </Routes>
           </BrowserRouter>

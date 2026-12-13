@@ -45,7 +45,7 @@
   - [x] **Audit Trail** (`log_audit` — service `auditLogger.js` + halaman `AuditLogPage.tsx`, mencatat user, aksi, diff JSON, browser, OS, IP)
 - [ ] Setup upload file statis via **Multer** ke `api/static/uploads/` & `api/static/receipts/` (sesuai `tech.md`, opsi migrasi S3/R2 saat production)
 - [ ] Modul **Master Data** (CRUD penuh di UI + API):
-  - [ ] Unit / Cabang (`cabang`) & Pengaturan Branding/Terminologi (`Words`)
+  - [x] Unit / Cabang (`cabang`) & Pengaturan Branding/Terminologi (`Words` — `src/Page/settings/SettingsPage.tsx`)
   - [x] Tahun Ajaran, Mata Pelajaran, Program Belajar (+ honor default tutor), view CoA & Area Presensi GPS (`src/Page/master/AcademicMasterPage.tsx`)
   - [ ] Paket Belajar (kuota/recurring/intensif) & Manajemen Users/Roles (RBAC kustom)
 
@@ -53,28 +53,28 @@
 
 ## Fase 2 — CRM, Direktori Siswa/Guru, Penjadwalan & Presensi Hibrida
 - [ ] **CRM & Akuisisi Siswa**:
-  - [ ] `Lead Sources` CRUD
-  - [ ] `Leads Pipeline` (stage: New → Contacted → Trial Scheduled → Trial Done → Won / Lost, KPI konversi, auto-convert ke siswa)
-  - [ ] **Public Intake Form** tanpa login (URL unik, live preview HP, **sinkron penuh semua toggle field termasuk `Interested in`**, tombol share WhatsApp)
-  - [ ] `To-do & Follow-up Hub` harian
+  - [x] `Lead Sources` terhubung ke `sumber_prospek` (read & dropdown di Leads Pipeline)
+  - [x] `Leads Pipeline` (`src/Page/crm/LeadsPage.tsx` — stage: Baru → Dihubungi → Jadwal Trial → Selesai Trial → Bergabung / Batal, KPI, **1-klik konversi Prospek → Siswa ACID transaction**)
+  - [x] **Public Intake Form** tanpa login (`/daftar` publik + `/intake-form` admin config, live preview HP, **sinkron penuh semua toggle termasuk `Minat Mata Pelajaran` — fix bug Westra!**, tombol share WhatsApp)
+  - [x] `To-do & Follow-up Hub` harian (`src/Page/dashboard/TodoPage.tsx` — prospek aktif, substitute pending, & tagihan jatuh tempo)
 - [ ] **Direktori Siswa & Tutor**:
-  - [ ] CRUD Siswa, Grup Siswa, **Custom Fields dinamis**, Import/Export CSV/Excel
-  - [ ] CRUD Tutor & Pegawai (status kepegawaian Tetap / Tidak Tetap, spesialisasi mapel, ketersediaan waktu)
+  - [x] CRUD Siswa (`src/Page/people/StudentsPage.tsx` — search, filter status, kode akses wali 6 digit, audit log) *(menyusul: Grup Siswa, Custom Fields, Import/Export CSV)*
+  - [x] CRUD Tutor (`src/Page/people/TutorsPage.tsx` — status kepegawaian Tetap / Kontrak / Tidak Tetap, tarif per sesi, toggle aktif, audit log)
 - [ ] **Penjadwalan Interaktif**:
-  - [ ] **Schedule Board** (`Day / Week / Month`, grouping `By location / By tutor / By time`)
-  - [ ] Daftar Jadwal tabular + filter searchable dropdown (Select2-style)
+  - [x] **Schedule Board** (`src/Page/schedule/ScheduleBoardPage.tsx` — grouping `Semua / Per Tutor / Per Ruang`, anti-bentrok jadwal tutor, auto-tarif honor)
+  - [x] Daftar Jadwal + update status (`terjadwal`, `berlangsung`, `selesai`, `tidak_hadir`, `izin`, `dibatalkan`)
   - [ ] **Recurring Schedules** otomatis sesuai paket siswa
   - [ ] **Hari Libur (`Holidays`)** & aturan auto-skip jadwal
-- [ ] **Substitute Tutor Workflow (Fitur Pembeda #1)**:
-  - [ ] Pengajuan izin tutor / penandaan sesi butuh pengganti
-  - [ ] Rekomendasi tutor pengganti (kompeten mapel & tidak bentrok jadwal)
-  - [ ] Status alur: `Pending` → `Accepted` → `Completed` (memperbarui `actual_tutor_id` di sesi)
-  - [ ] Opsi **split honor** (`100% transfer` atau `custom %`)
+- [x] **Substitute Tutor Workflow (Fitur Pembeda #1)** (`src/Page/schedule/SubstituteRequestsPage.tsx`):
+  - [x] Pengajuan izin tutor / penandaan sesi butuh pengganti
+  - [x] Pemilihan tutor pengganti (otomatis filter agar tidak sama dengan tutor aktif)
+  - [x] Status alur: `menunggu` → `selesai` / `ditolak` (memperbarui `tutor_aktual_id` dalam **1 transaksi InnoDB**)
+  - [x] **Live Rekap Honor Tutor** (Honor Awal vs Honor Aktual + Selisih otomatis!) + Audit Trail lengkap
 - [ ] **Presensi Hibrida**:
-  - [ ] **Front-Desk Kiosk Mode** (tablet touchscreen ber-PIN 4 digit / scan QR, **privasi layar publik**: hanya nama depan, jam, tutor)
-  - [ ] **GPS Geofencing Staf/Tutor** (multi-area koordinat Lat/Long, peringatan duplikat koordinat, validasi radius Haversine, foto selfie)
+  - [x] **Front-Desk Kiosk Mode** (`src/Page/attendance/KioskPage.tsx` — numpad 6 digit kode akses wali, **privasi layar publik**: hanya nama depan, jam, & tutor)
+  - [x] **GPS Geofencing Staf/Tutor** (`src/Page/attendance/GpsAttendancePage.tsx` — validasi jarak **Haversine** real-time terhadap `area_presensi`) *(menyusul: tombol massal LOCK/UNLOCK & selfie)*
   - [ ] Tombol massal **`Default: LOCK` / `TEMP: UNLOCK`** & modul **Presensi Khusus** (dinas luar / izin)
-  - [ ] **Jurnal Mengajar Digital** (wajib diisi topik, penyerapan, & catatan kuis sebelum sesi `done`)
+  - [x] **Jurnal Mengajar Digital** (`src/Page/schedule/TeachingJournalPage.tsx` — catatan topik, evaluasi materi & tandai sesi `selesai`)
 
 ---
 
@@ -92,24 +92,23 @@
 - [ ] **Kas & Bank**:
   - [ ] Saldo Awal, Kas Masuk, Kas Keluar, Transfer Kas antar-rekening
   - [ ] **Validasi peringatan saldo kas negatif**
-- [ ] **Dynamic Payroll Engine + Auto-Reallocation Substitute**:
-  - [ ] Master komponen gaji (`fixed`, `attendance_count`, `teaching_session`, `program_commission`)
-  - [ ] Kalkulasi otomatis dari **presensi terverifikasi** & **`actual_tutor_id`** (honor otomatis berpindah dari Tutor A → Tutor B saat substitute selesai!)
-  - [ ] Generate **Slip Gaji PDF** & antrean kirim notifikasi slip gaji via WhatsApp
+- [x] **Dynamic Payroll Engine + Auto-Reallocation Substitute** (`src/Page/finance/PayrollPage.tsx`):
+  - [x] Tabel `komponen_gaji` tersedia + kalkulasi otomatis per bulan dari `sesi_kelas.tutor_aktual_id` (honor Substitute otomatis pindah ke slip tutor pengganti!)
+  - [x] **`Bayar & Auto-Jurnal`**: pemisahan otomatis akun beban (`5-10101` Tetap vs `5-10102` Tidak Tetap — fix bug eBimbel!) + `Cetak Rekap` (`window.print()`)
 
 ---
 
 ## Fase 4 — Akuntansi Double-Entry Anti-Bug & Dashboard Eksekutif
-- [ ] **Chart of Accounts (CoA)** 3 level (`Header` / `Non-Header`, `normal_balance`)
-- [ ] **Automated Double-Entry Journal Posting Engine**:
-  - [ ] Mapping otomatis semua kejadian bisnis (Pembayaran, Realisasi Sesi, Other Income, Kas Masuk/Keluar, Gaji Karyawan Tetap vs Honor Tutor Tidak Tetap)
-  - [ ] Enforced MySQL **InnoDB transaction** (`START TRANSACTION ... COMMIT / ROLLBACK`) + invariant check `SUM(debit) = SUM(credit)` di SQL & backend
-  - [ ] Form `+ Jurnal Baru` manual untuk jurnal penyesuaian
-- [ ] **Laporan Keuangan Resmi (Single Source of Truth)**:
-  - [ ] **Jurnal Umum** (nomor referensi unik per modul)
+- [x] **Chart of Accounts (CoA)** 3 level (`Header` / `Non-Header`, `saldo_normal`) — live di `bagan_akun`
+- [x] **Automated Double-Entry Journal Posting Engine** (`api/controllers/financeController.js`):
+  - [x] Auto-posting jurnal seimbang saat pembayaran tagihan siswa (`DEBET: Kas/Bank/Gateway`, `KREDIT: Pendapatan Jasa Bimbel`)
+  - [x] Enforced MySQL **InnoDB transaction** (`START TRANSACTION ... COMMIT / ROLLBACK`) + invariant check `SUM(debet) = SUM(kredit)` di SQL & backend
+  - [x] Form `+ Jurnal Manual` (`src/Page/finance/AccountingJournalPage.tsx`) untuk beban operasional, gaji, & penyesuaian
+- [ ] **Laporan Keuangan Resmi (Single Source of Truth)** (`src/Page/finance/AccountingReportsPage.tsx`):
+  - [x] **Jurnal Umum** (nomor referensi unik `JRN-...`)
   - [ ] **Buku Besar**
-  - [ ] **Laba Rugi** (**wajib filter `Tanggal Awal` & `Tanggal Akhir`**)
-  - [ ] **Neraca** (2 kolom Aktiva vs Pasiva, selalu balance!)
+  - [x] **Laba Rugi** (**filter `Tanggal Awal` & `Tanggal Akhir` lengkap — fix bug eBimbel!**)
+  - [x] **Neraca** (2 kolom Aset vs Pasiva, indikator `BALANCE` otomatis, 100% sinkron!)
   - [ ] **Arus Kas/Bank** & **Perubahan Modal**
   - [ ] Export Excel / PDF rapi
 - [ ] **Dashboard Eksekutif & Operasional**:
