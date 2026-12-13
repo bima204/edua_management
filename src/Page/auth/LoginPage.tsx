@@ -10,8 +10,8 @@ const FEATURE_PILLS = [
 ];
 
 export function LoginPage() {
-  const [email, setEmail] = useState('owner@edua.id');
-  const [password, setPassword] = useState('owner123');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -190,13 +190,6 @@ export function LoginPage() {
                 {!submitting && <ArrowRight className="h-4 w-4" />}
               </button>
             </form>
-
-            <div className="mt-6 rounded-xl bg-slate-50/90 p-3.5 text-[11px] leading-relaxed text-slate-500">
-              <div className="mb-1 font-bold text-slate-700">Akun Tersedia:</div>
-              <div>Owner: <code className="font-mono text-slate-700">owner@edua.id</code> / <code className="font-mono text-slate-700">owner123</code></div>
-              <div>Admin Pusat: <code className="font-mono text-slate-700">pusat@edua.id</code> / <code className="font-mono text-slate-700">pusat123</code></div>
-              <div>Admin Cabang: <code className="font-mono text-slate-700">cabang@edua.id</code> / <code className="font-mono text-slate-700">cabang123</code></div>
-            </div>
           </div>
         </div>
       </div>
