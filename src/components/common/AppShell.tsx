@@ -151,14 +151,10 @@ export function AppShell({ children }: { children: ReactNode }) {
       >
         <div className="flex h-16 items-center border-b border-slate-100 px-3 dark:border-slate-800">
           <div className={`flex items-center gap-2.5 overflow-hidden ${collapsed ? 'mx-auto' : ''}`}>
-            <img
-              src="/logo-edua.jpeg"
-              alt="EduA Indonesia"
-              onError={(e) => {
-                e.currentTarget.style.display = 'none';
-              }}
-              className="h-9 w-9 shrink-0 rounded-lg object-cover ring-1 ring-slate-200 dark:ring-slate-700"
-            />
+            <div className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-edua-navy font-extrabold text-white shadow-sm shadow-edua-navy/25">
+              <span className="text-lg leading-none -rotate-6">A</span>
+              <span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full border-2 border-white bg-edua-red dark:border-slate-900" />
+            </div>
             {!collapsed && (
               <div className="min-w-0 leading-tight">
                 <div className="truncate text-sm font-extrabold tracking-tight text-edua-navy dark:text-white">
@@ -411,7 +407,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               </div>
               <div className="hidden leading-tight sm:block">
                 <div className="text-xs font-semibold">{user?.fullName || 'Owner'}</div>
-                <div className="text-[10px] font-semibold text-edua-navy dark:text-blue-300">{user?.roleName || 'Owner'}</div>
+                <div className="text-[10px] text-slate-500">{user?.email || 'owner@edua.id'}</div>
               </div>
             </div>
             <button

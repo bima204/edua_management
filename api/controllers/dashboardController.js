@@ -65,11 +65,32 @@ export async function getDashboardSummary(_req, res) {
 
 /**
  * Dashboard Eksekutif khusus Owner — perbandingan live seluruh cabang & pusat.
+ * Mendukung query ?periode=all|month|quarter|year
  */
-export async function getOwnerOverview(_req, res) {
+export async function getOwnerOverview(req, res) {
   try {
-    const [branches] = await pool.query(`
-      SELECT
+    const periode = String(req.query.periode || 'all');
+    const now = new Date();
+    let dateClause = '';
+    const dateParams = [];
+
+    if (periode === 'month') {
+      const start = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-01`;
+      dateClause = ' AND ju.tanggal_jurnal >= ?';
+      dateParams.push(start);
+    } else if (periode === 'quarter') {
+      const qStartMonth = Math.floor(now.getMonth() / 3) * 3 + 1;
+      const start = `${now.getFullYear()}-${String(qStartMonth).padStart(2, '0')}-01`;
+      dateClause = ' AND ju.tanggal_jurnal >= ?';
+      dateParams.push(start);
+    } else if (periode === 'year') {
+      const start = `${now.getFullYear()}-01-01`;
+      dateClause = ' AND ju.tanggal_jurnal >= ?';
+      dateParams.push(start);
+    }
+
+    const [branches] = await pool.query(
+      `SELECT
         c.id, c.kode, c.nama, c.alamat, c.telepon,
         (SELECT COUNT(*) FROM siswa s WHERE s.cabang_id = c.id AND s.status = 'aktif') AS siswa_aktif,
         (SELECT COUNT(*) FROM tutor t WHERE t.cabang_id = c.id AND t.status_aktif = 1) AS tutor_aktif,
@@ -80,16 +101,17 @@ export async function getOwnerOverview(_req, res) {
            FROM jurnal_umum ju
            JOIN detail_jurnal dj ON dj.jurnal_id = ju.id
            JOIN bagan_akun ba ON ba.id = dj.akun_id
-           WHERE ju.cabang_id = c.id AND ba.tipe_akun = 'pendapatan') AS pemasukan,
+           WHERE ju.cabang_id = c.id AND ba.tipe_akun = 'pendapatan'${dateClause}) AS pemasukan,
         (SELECT COALESCE(SUM(dj.debet - dj.kredit), 0)
            FROM jurnal_umum ju
            JOIN detail_jurnal dj ON dj.jurnal_id = ju.id
            JOIN bagan_akun ba ON ba.id = dj.akun_id
-           WHERE ju.cabang_id = c.id AND ba.tipe_akun = 'beban') AS beban
+           WHERE ju.cabang_id = c.id AND ba.tipe_akun = 'beban'${dateClause}) AS beban
       FROM cabang c
       WHERE c.status_aktif = 1
-      ORDER BY c.id ASC
-    `);
+      ORDER BY c.id ASC`,
+      [...dateParams, ...dateParams]
+    );
 
     const formatted = branches.map((b) => {
       const pemasukan = Number(b.pemasukan || 0);
@@ -126,7 +148,7 @@ export async function getOwnerOverview(_req, res) {
       { totalCabang: 0, siswaAktif: 0, tutorAktif: 0, prospekTerbuka: 0, sesiHariIni: 0, tunggakan: 0, pemasukan: 0, beban: 0, labaBersih: 0 }
     );
 
-    return res.json({ totals, branches: formatted });
+    return res.json({ periode, totals, branches: formatted });
   } catch (err) {
     console.error('[OWNER_DASHBOARD] error:', err);
     return res.status(500).json({ message: 'Gagal memuat ringkasan owner.' });
