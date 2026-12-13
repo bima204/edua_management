@@ -146,8 +146,8 @@ app.delete('/api/master/mata-pelajaran/:id', verifyToken, deleteMataPelajaran);
 app.post('/api/master/program-belajar', verifyToken, createProgramBelajar);
 app.delete('/api/master/program-belajar/:id', verifyToken, deleteProgramBelajar);
 
-// Audit Trail
-app.get('/api/audit-logs', verifyToken, getAuditLogs);
+// Audit Trail (Khusus Owner)
+app.get('/api/audit-logs', verifyToken, requireRoles('owner'), getAuditLogs);
 
 // Direktori Siswa & Tutor
 app.get('/api/siswa', verifyToken, listSiswa);
@@ -189,10 +189,10 @@ app.get('/api/akuntansi/laporan', verifyToken, getLaporanKeuangan);
 app.get('/api/akuntansi/buku-besar', verifyToken, getBukuBesar);
 app.get('/api/akuntansi/arus-kas', verifyToken, getArusKas);
 
-// Pengguna & Ganti Password
-app.get('/api/pengguna', verifyToken, listPengguna);
-app.post('/api/pengguna', verifyToken, createPengguna);
-app.patch('/api/pengguna/:id/toggle', verifyToken, togglePengguna);
+// Pengguna (Khusus Owner) & Ganti Password (Semua Role)
+app.get('/api/pengguna', verifyToken, requireRoles('owner'), listPengguna);
+app.post('/api/pengguna', verifyToken, requireRoles('owner'), createPengguna);
+app.patch('/api/pengguna/:id/toggle', verifyToken, requireRoles('owner'), togglePengguna);
 app.put('/api/auth/change-password', verifyToken, changePassword);
 
 // Paket Belajar & Enrollment, Other Income & Stok, Hari Libur, Two-Way Reviews
@@ -212,10 +212,10 @@ app.post('/api/reviews', verifyToken, createReview);
 // Ekosistem 3 Produk: Landing Page Config, Cabang, API Keys & EduA Exam Bridge
 app.get('/api/public/landing-config', getLandingConfig);
 app.get('/api/cabang', verifyToken, listCabang);
-app.post('/api/cabang', verifyToken, createCabang);
-app.get('/api/integrasi/api-keys', verifyToken, listApiKeys);
-app.post('/api/integrasi/api-keys', verifyToken, createApiKey);
-app.delete('/api/integrasi/api-keys/:id', verifyToken, deleteApiKey);
+app.post('/api/cabang', verifyToken, requireRoles('owner'), createCabang);
+app.get('/api/integrasi/api-keys', verifyToken, requireRoles('owner'), listApiKeys);
+app.post('/api/integrasi/api-keys', verifyToken, requireRoles('owner'), createApiKey);
+app.delete('/api/integrasi/api-keys/:id', verifyToken, requireRoles('owner'), deleteApiKey);
 app.post('/api/integrasi/exam/results', verifyApiKey, receiveExamResult);
 app.get('/api/integrasi/exam/results', verifyToken, listExamResults);
 
@@ -235,7 +235,7 @@ app.post('/api/presensi/kiosk-checkin', kioskCheckin);
 
 // Pengaturan, Jurnal Mengajar & To-do Hub
 app.get('/api/pengaturan', verifyToken, getSettings);
-app.put('/api/pengaturan', verifyToken, updateSettings);
+app.put('/api/pengaturan', verifyToken, requireRoles('owner'), updateSettings);
 app.get('/api/jurnal-mengajar', verifyToken, listJurnalMengajar);
 app.put('/api/jurnal-mengajar/:id', verifyToken, saveJurnalMengajar);
 app.get('/api/todo', verifyToken, getTodoHub);

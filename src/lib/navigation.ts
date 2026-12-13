@@ -4,6 +4,7 @@ export interface NavItem {
   path: string;
   icon: string;
   phase?: string;
+  ownerOnly?: boolean;
 }
 
 export interface NavGroup {
@@ -71,10 +72,11 @@ export const NAV_GROUPS: NavGroup[] = [
     groupId: 'Pengaturan',
     groupEn: 'Settings',
     items: [
-      { labelId: 'Integrasi & Cabang', labelEn: 'Ecosystem & Branches', path: '/ecosystem', icon: 'Settings', phase: 'Fase 5' },
-      { labelId: 'Manajemen Pengguna', labelEn: 'Users & Security', path: '/users', icon: 'Users', phase: 'Fase 1' },
-      { labelId: 'Branding & Words', labelEn: 'Branding & Words', path: '/settings', icon: 'Settings', phase: 'Fase 1' },
-      { labelId: 'Audit Trail', labelEn: 'Audit Trail', path: '/audit-logs', icon: 'ShieldCheck', phase: 'Fase 1' },
+      { labelId: 'Akun Saya', labelEn: 'My Account', path: '/account', icon: 'Settings', phase: 'Fase 1' },
+      { labelId: 'Integrasi & Cabang', labelEn: 'Ecosystem & Branches', path: '/ecosystem', icon: 'Settings', phase: 'Fase 5', ownerOnly: true },
+      { labelId: 'Manajemen Pengguna', labelEn: 'Users & Security', path: '/users', icon: 'Users', phase: 'Fase 1', ownerOnly: true },
+      { labelId: 'Branding & Words', labelEn: 'Branding & Words', path: '/settings', icon: 'Settings', phase: 'Fase 1', ownerOnly: true },
+      { labelId: 'Audit Trail', labelEn: 'Audit Trail', path: '/audit-logs', icon: 'ShieldCheck', phase: 'Fase 1', ownerOnly: true },
     ],
   },
 ];

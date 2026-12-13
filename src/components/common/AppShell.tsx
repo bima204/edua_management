@@ -151,10 +151,14 @@ export function AppShell({ children }: { children: ReactNode }) {
       >
         <div className="flex h-16 items-center border-b border-slate-100 px-3 dark:border-slate-800">
           <div className={`flex items-center gap-2.5 overflow-hidden ${collapsed ? 'mx-auto' : ''}`}>
-            <div className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-edua-navy font-extrabold text-white shadow-sm shadow-edua-navy/25">
-              <span className="text-lg leading-none -rotate-6">A</span>
-              <span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full border-2 border-white bg-edua-red dark:border-slate-900" />
-            </div>
+            <img
+              src="/logo-edua.jpeg"
+              alt="EduA Indonesia"
+              onError={(e) => {
+                e.currentTarget.style.display = 'none';
+              }}
+              className="h-9 w-9 shrink-0 rounded-lg bg-white object-contain p-0.5 ring-1 ring-slate-200 dark:ring-slate-700"
+            />
             {!collapsed && (
               <div className="min-w-0 leading-tight">
                 <div className="truncate text-sm font-extrabold tracking-tight text-edua-navy dark:text-white">
@@ -192,9 +196,11 @@ export function AppShell({ children }: { children: ReactNode }) {
           )}
 
           {NAV_GROUPS.map((group, idx) => {
+            const visibleItems = group.items.filter((i) => !i.ownerOnly || isOwner);
+            if (visibleItems.length === 0) return null;
             const isMain = group.groupId === 'Utama';
             const isOpen = isMain || collapsed || !!openGroups[group.groupId];
-            const hasActiveChild = group.items.some((i) => i.path === location.pathname);
+            const hasActiveChild = visibleItems.some((i) => i.path === location.pathname);
 
             return (
               <div key={group.groupId} className={idx > 0 ? 'mt-2 border-t border-slate-100 pt-2 dark:border-slate-800' : ''}>
@@ -225,7 +231,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
                 {isOpen && (
                   <ul className={`space-y-0.5 ${!collapsed && !isMain ? 'ml-2 border-l border-slate-200 pl-2 dark:border-slate-700' : ''}`}>
-                    {group.items.map((item) => {
+                    {visibleItems.map((item) => {
                       const Icon = ICONS[item.icon] || LayoutDashboard;
                       const label = lang === 'id' ? item.labelId : item.labelEn;
                       return (

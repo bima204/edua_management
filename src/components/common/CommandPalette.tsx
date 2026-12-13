@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { Search, ArrowRight, Command } from 'lucide-react';
 import { NAV_GROUPS } from '@/lib/navigation';
 import { useLanguage } from '@/services/languageContext';
+import { useAuth } from '@/services/authContext';
 
 interface CommandPaletteProps {
   open: boolean;
@@ -13,6 +14,8 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
   const [query, setQuery] = useState('');
   const navigate = useNavigate();
   const { lang } = useLanguage();
+  const { user } = useAuth();
+  const isOwner = user?.roleSlug === 'owner';
 
   useEffect(() => {
     if (!open) setQuery('');
@@ -21,11 +24,13 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
   if (!open) return null;
 
   const flatItems = NAV_GROUPS.flatMap((g) =>
-    g.items.map((item) => ({
-      ...item,
-      group: lang === 'id' ? g.groupId : g.groupEn,
-      label: lang === 'id' ? item.labelId : item.labelEn,
-    }))
+    g.items
+      .filter((item) => !item.ownerOnly || isOwner)
+      .map((item) => ({
+        ...item,
+        group: lang === 'id' ? g.groupId : g.groupEn,
+        label: lang === 'id' ? item.labelId : item.labelEn,
+      }))
   );
 
   const filtered = flatItems.filter(
