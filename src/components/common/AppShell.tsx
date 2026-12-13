@@ -1,5 +1,5 @@
-import { useEffect, useState, type ReactNode } from 'react';
-import { NavLink, useLocation } from 'react-router-dom';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import {
   LayoutDashboard, CheckSquare, TrendingUp, FileText, Calendar, Repeat,
   BookOpen, GraduationCap, Users, UserCheck, Tablet, MapPin, CreditCard,
@@ -24,12 +24,64 @@ export function AppShell({ children }: { children: ReactNode }) {
     () => localStorage.getItem('edua_sidebar_collapsed') === 'true'
   );
   const [paletteOpen, setPaletteOpen] = useState(false);
+  const [notifOpen, setNotifOpen] = useState(false);
+  const [notifs, setNotifs] = useState<Array<{ id: string; title: string; subtitle: string; path: string; tone: 'red' | 'amber' | 'navy' }>>([]);
+  const notifRef = useRef<HTMLDivElement>(null);
+  const navigate = useNavigate();
   const [branches, setBranches] = useState<Array<{ id: number; kode: string; nama: string }>>([]);
   const [activeBranch, setActiveBranch] = useState<string>(() => localStorage.getItem('edua_active_branch') || 'all');
   const location = useLocation();
 
+  const loadNotifications = () => {
+    api
+      .get('/todo')
+      .then((res) => {
+        const items: Array<{ id: string; title: string; subtitle: string; path: string; tone: 'red' | 'amber' | 'navy' }> = [];
+        for (const p of res.data.pengganti || []) {
+          items.push({
+            id: `sub-${p.id}`,
+            title: `Menunggu pengganti: ${p.nama_mapel}`,
+            subtitle: `${p.nama_tutor_asal} — ${p.alasan}`,
+            path: '/substitutes',
+            tone: 'red',
+          });
+        }
+        for (const t of res.data.tagihan || []) {
+          items.push({
+            id: `inv-${t.id}`,
+            title: `Tagihan belum lunas: ${t.nama_siswa}`,
+            subtitle: `${t.nomor_tagihan}`,
+            path: '/billing',
+            tone: 'amber',
+          });
+        }
+        for (const l of res.data.prospek || []) {
+          items.push({
+            id: `lead-${l.id}`,
+            title: `Follow-up prospek: ${l.nama_lengkap}`,
+            subtitle: `${l.telepon} • ${l.tahap}`,
+            path: '/leads',
+            tone: 'navy',
+          });
+        }
+        setNotifs(items);
+      })
+      .catch(() => {});
+  };
+
   useEffect(() => {
     api.get('/cabang').then((r) => setBranches(r.data.cabang || [])).catch(() => {});
+    loadNotifications();
+  }, [location.pathname]);
+
+  useEffect(() => {
+    const onDocClick = (e: MouseEvent) => {
+      if (notifRef.current && !notifRef.current.contains(e.target as Node)) {
+        setNotifOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', onDocClick);
+    return () => document.removeEventListener('mousedown', onDocClick);
   }, []);
 
   useEffect(() => {
@@ -80,7 +132,10 @@ export function AppShell({ children }: { children: ReactNode }) {
         e.preventDefault();
         setPaletteOpen((prev) => !prev);
       }
-      if (e.key === 'Escape') setPaletteOpen(false);
+      if (e.key === 'Escape') {
+        setPaletteOpen(false);
+        setNotifOpen(false);
+      }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
@@ -250,13 +305,77 @@ export function AppShell({ children }: { children: ReactNode }) {
             >
               {dark ? <Sun className="h-4 w-4 text-amber-400" /> : <Moon className="h-4 w-4" />}
             </button>
-            <button
-              title="Notifikasi"
-              className="relative rounded-xl border border-slate-200 p-2 text-slate-600 transition hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
-            >
-              <Bell className="h-4 w-4" />
-              <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-edua-red" />
-            </button>
+            <div className="relative" ref={notifRef}>
+              <button
+                type="button"
+                onClick={() => {
+                  setNotifOpen((o) => !o);
+                  if (!notifOpen) loadNotifications();
+                }}
+                title="Notifikasi"
+                className="relative rounded-xl border border-slate-200 p-2 text-slate-600 transition hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
+              >
+                <Bell className="h-4 w-4" />
+                {notifs.length > 0 && (
+                  <span className="absolute -right-1 -top-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-edua-red px-1 text-[10px] font-bold text-white">
+                    {notifs.length > 9 ? '9+' : notifs.length}
+                  </span>
+                )}
+              </button>
+
+              {notifOpen && (
+                <div className="absolute right-0 z-40 mt-2 w-80 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl dark:border-slate-700 dark:bg-slate-900">
+                  <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3 dark:border-slate-800">
+                    <span className="text-xs font-extrabold text-slate-900 dark:text-white">
+                      Notifikasi ({notifs.length})
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setNotifOpen(false);
+                        navigate('/todo');
+                      }}
+                      className="text-[11px] font-semibold text-edua-navy hover:underline dark:text-blue-300"
+                    >
+                      Lihat semua
+                    </button>
+                  </div>
+                  <div className="max-h-72 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800">
+                    {notifs.length === 0 ? (
+                      <div className="px-4 py-8 text-center text-xs text-slate-400">
+                        Tidak ada notifikasi baru.
+                      </div>
+                    ) : (
+                      notifs.slice(0, 8).map((n) => (
+                        <button
+                          key={n.id}
+                          type="button"
+                          onClick={() => {
+                            setNotifOpen(false);
+                            navigate(n.path);
+                          }}
+                          className="flex w-full items-start gap-2.5 px-4 py-3 text-left text-xs transition hover:bg-slate-50 dark:hover:bg-slate-800/70"
+                        >
+                          <span
+                            className={`mt-1 h-2 w-2 shrink-0 rounded-full ${
+                              n.tone === 'red'
+                                ? 'bg-edua-red'
+                                : n.tone === 'amber'
+                                  ? 'bg-amber-500'
+                                  : 'bg-edua-navy dark:bg-blue-400'
+                            }`}
+                          />
+                          <div className="min-w-0">
+                            <div className="truncate font-semibold text-slate-800 dark:text-slate-100">{n.title}</div>
+                            <div className="truncate text-[11px] text-slate-400">{n.subtitle}</div>
+                          </div>
+                        </button>
+                      ))
+                    )}
+                  </div>
+                </div>
+              )}
+            </div>
             <div className="ml-1 flex items-center gap-2.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 dark:border-slate-700 dark:bg-slate-800">
               <div className="flex h-7 w-7 items-center justify-center rounded-full bg-edua-navy text-xs font-bold text-white">
                 {initials}

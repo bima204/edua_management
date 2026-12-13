@@ -1,19 +1,12 @@
 import { useEffect, useState } from 'react';
 import {
-  Users, UserCheck, TrendingUp, Calendar, Repeat, Database, CheckCircle2,
-  AlertCircle, BookOpen, Wallet,
+  Users, UserCheck, TrendingUp, Calendar, Repeat, BookOpen, Wallet,
 } from 'lucide-react';
 import {
   ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid,
 } from 'recharts';
 import { api } from '@/services/api';
 import { formatDateID, formatRupiah } from '@/lib/format';
-
-interface HealthRes {
-  status: string;
-  database: string;
-  mysqlVersion: string;
-}
 
 interface DashboardRes {
   kpis: {
@@ -32,11 +25,9 @@ interface DashboardRes {
 }
 
 export function DashboardPage() {
-  const [health, setHealth] = useState<HealthRes | null>(null);
   const [summary, setSummary] = useState<DashboardRes | null>(null);
 
   useEffect(() => {
-    api.get<HealthRes>('/health').then((r) => setHealth(r.data)).catch(() => setHealth(null));
     api.get<DashboardRes>('/dashboard/summary').then((r) => setSummary(r.data)).catch(() => setSummary(null));
   }, []);
 
@@ -59,20 +50,8 @@ export function DashboardPage() {
             <span className="text-edua-red">A</span>
           </h1>
           <p className="mt-0.5 text-sm text-slate-500">
-            Ringkasan operasional & kesehatan database — {formatDateID(new Date())}
+            Ringkasan operasional — {formatDateID(new Date())}
           </p>
-        </div>
-
-        <div
-          className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-xs font-semibold ${
-            health
-              ? 'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300'
-              : 'border-red-200 bg-edua-red-soft text-edua-red dark:border-red-800 dark:bg-red-950/50'
-          }`}
-        >
-          {health ? <CheckCircle2 className="h-3.5 w-3.5" /> : <AlertCircle className="h-3.5 w-3.5" />}
-          <Database className="h-3.5 w-3.5" />
-          {health ? 'Sistem Online' : 'Koneksi Terputus'}
         </div>
       </div>
 
