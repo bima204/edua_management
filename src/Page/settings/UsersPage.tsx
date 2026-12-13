@@ -10,13 +10,16 @@ interface UserRow {
   status_kepegawaian: string;
   status_aktif: number;
   nama_peran: string;
+  nama_cabang: string | null;
 }
 interface RoleRow { id: number; kode: string; nama: string; }
+interface CabangRow { id: number; kode: string; nama: string; }
 
 export function UsersPage() {
   const [users, setUsers] = useState<UserRow[]>([]);
   const [roles, setRoles] = useState<RoleRow[]>([]);
-  const [form, setForm] = useState({ nama_lengkap: '', email: '', telepon: '', password: '', peran_id: '' });
+  const [cabang, setCabang] = useState<CabangRow[]>([]);
+  const [form, setForm] = useState({ nama_lengkap: '', email: '', telepon: '', password: '', peran_id: '', cabang_id: '' });
   const [pwForm, setPwForm] = useState({ password_lama: '', password_baru: '' });
   const [showNewUserPw, setShowNewUserPw] = useState(false);
   const [showOldPw, setShowOldPw] = useState(false);
@@ -33,6 +36,7 @@ export function UsersPage() {
       const res = await api.get('/pengguna');
       setUsers(res.data.users || []);
       setRoles(res.data.roles || []);
+      setCabang(res.data.cabang || []);
     } catch {
       notify('err', 'Gagal memuat daftar pengguna.');
     }
@@ -47,7 +51,7 @@ export function UsersPage() {
     try {
       const res = await api.post('/pengguna', form);
       notify('ok', res.data.message);
-      setForm({ nama_lengkap: '', email: '', telepon: '', password: '', peran_id: '' });
+      setForm({ nama_lengkap: '', email: '', telepon: '', password: '', peran_id: '', cabang_id: '' });
       load();
     } catch (err: unknown) {
       notify('err', (err as { response?: { data?: { message?: string } } })?.response?.data?.message || 'Gagal menambah pengguna.');
@@ -113,6 +117,10 @@ export function UsersPage() {
               <option value="">-- Pilih Peran / Role * --</option>
               {roles.map((r) => <option key={r.id} value={r.id}>{r.nama}</option>)}
             </select>
+            <select value={form.cabang_id} onChange={(e) => setForm({ ...form, cabang_id: e.target.value })} className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold dark:border-slate-700 dark:bg-slate-800">
+              <option value="">-- Pilih Cabang (default: Pusat) --</option>
+              {cabang.map((c) => <option key={c.id} value={c.id}>{c.nama}</option>)}
+            </select>
             <button className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-edua-navy py-2.5 text-xs font-bold text-white hover:bg-edua-navy-dark">
               <Plus className="h-3.5 w-3.5" /> Tambah Pengguna
             </button>
@@ -144,6 +152,7 @@ export function UsersPage() {
               <tr>
                 <th className="px-4 py-3">Pengguna</th>
                 <th className="px-4 py-3">Peran</th>
+                <th className="px-4 py-3">Cabang</th>
                 <th className="px-4 py-3 text-right">Status</th>
               </tr>
             </thead>
@@ -157,6 +166,7 @@ export function UsersPage() {
                   <td className="px-4 py-3 text-xs">
                     <span className="rounded-md bg-edua-navy-soft px-2 py-0.5 font-semibold text-edua-navy">{u.nama_peran}</span>
                   </td>
+                  <td className="px-4 py-3 text-xs text-slate-500">{u.nama_cabang || 'Pusat'}</td>
                   <td className="px-4 py-3 text-right">
                     <button
                       onClick={() => handleToggle(u.id)}

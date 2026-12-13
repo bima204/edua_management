@@ -9,7 +9,7 @@ export async function ensureDefaultAdmin() {
   const [existing] = await pool.query('SELECT id FROM pengguna WHERE email = ? LIMIT 1', ['admin@edua.id']);
   if (existing.length > 0) return;
 
-  const [roles] = await pool.query('SELECT id FROM peran WHERE kode = ? LIMIT 1', ['super_admin']);
+  const [roles] = await pool.query('SELECT id FROM peran WHERE kode = ? LIMIT 1', ['owner']);
   const [branches] = await pool.query('SELECT id FROM cabang WHERE kode = ? LIMIT 1', ['PUSAT']);
   if (!roles.length) return;
 

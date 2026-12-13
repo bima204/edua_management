@@ -13,12 +13,10 @@ ON DUPLICATE KEY UPDATE `nama` = VALUES(`nama`);
 SET @cabang_id = (SELECT `id` FROM `cabang` WHERE `kode` = 'PUSAT' LIMIT 1);
 
 INSERT INTO `peran` (`kode`, `nama`, `deskripsi`, `peran_sistem`) VALUES
-  ('super_admin', 'Super Admin', 'Akses penuh ke seluruh modul dan cabang', 1),
-  ('admin', 'Admin Operasional', 'Kelola siswa, jadwal, CRM, dan presensi', 1),
-  ('keuangan', 'Keuangan & Akuntansi', 'Kelola tagihan, kas/bank, payroll, dan laporan akuntansi', 1),
-  ('tutor', 'Tutor / Pengajar', 'Akses portal mengajar, jadwal, jurnal, dan slip gaji', 1),
-  ('siswa', 'Siswa / Wali Murid', 'Akses portal kuota belajar, tagihan, rapor, dan evaluasi', 1)
-ON DUPLICATE KEY UPDATE `nama` = VALUES(`nama`);
+  ('owner', 'Owner', 'Pemilik — akses penuh, memantau & berpindah antar pusat dan semua cabang', 1),
+  ('admin_pusat', 'Admin Pusat', 'Mengelola operasional kantor pusat', 1),
+  ('admin_cabang', 'Admin Cabang', 'Mengelola operasional satu cabang tertentu', 1)
+ON DUPLICATE KEY UPDATE `nama` = VALUES(`nama`), `deskripsi` = VALUES(`deskripsi`);
 
 INSERT INTO `pengaturan_aplikasi` (`cabang_id`, `kunci`, `nilai`) VALUES
   (@cabang_id, 'nama_brand', 'EduA Management'),

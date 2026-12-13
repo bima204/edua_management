@@ -185,13 +185,15 @@ export async function listPengguna(_req, res) {
   try {
     const [users] = await pool.query(
       `SELECT u.id, u.nama_lengkap, u.email, u.telepon, u.status_kepegawaian, u.status_aktif, u.login_terakhir,
-              r.nama AS nama_peran, r.kode AS kode_peran
+              r.nama AS nama_peran, r.kode AS kode_peran, c.nama AS nama_cabang
        FROM pengguna u
        JOIN peran r ON r.id = u.peran_id
+       LEFT JOIN cabang c ON c.id = u.cabang_id
        ORDER BY u.id ASC`
     );
     const [roles] = await pool.query('SELECT id, kode, nama FROM peran ORDER BY id ASC');
-    return res.json({ users, roles });
+    const [cabang] = await pool.query('SELECT id, kode, nama FROM cabang WHERE status_aktif = 1 ORDER BY id ASC');
+    return res.json({ users, roles, cabang });
   } catch (err) {
     console.error('[USERS] listPengguna:', err);
     return res.status(500).json({ message: 'Gagal memuat daftar pengguna.' });
@@ -199,7 +201,7 @@ export async function listPengguna(_req, res) {
 }
 
 export async function createPengguna(req, res) {
-  const { nama_lengkap, email, telepon, password, peran_id, status_kepegawaian } = req.body || {};
+  const { nama_lengkap, email, telepon, password, peran_id, cabang_id, status_kepegawaian } = req.body || {};
   if (!nama_lengkap || !email || !password || !peran_id) {
     return res.status(400).json({ message: 'Nama, email, kata sandi, dan peran wajib diisi.' });
   }
@@ -209,11 +211,12 @@ export async function createPengguna(req, res) {
 
   try {
     const [[cabang]] = await pool.query('SELECT id FROM cabang ORDER BY id ASC LIMIT 1');
+    const finalCabangId = cabang_id ? Number(cabang_id) : (req.user?.cabangId || cabang?.id || 1);
     const hash = await bcrypt.hash(String(password), 10);
     const [result] = await pool.query(
       `INSERT INTO pengguna (cabang_id, peran_id, nama_lengkap, email, telepon, kata_sandi, status_kepegawaian, status_aktif)
        VALUES (?, ?, ?, ?, ?, ?, ?, 1)`,
-      [req.user?.cabangId || cabang?.id || 1, Number(peran_id), nama_lengkap.trim(), email.trim().toLowerCase(), telepon || null, hash, status_kepegawaian || 'non_pegawai']
+      [finalCabangId, Number(peran_id), nama_lengkap.trim(), email.trim().toLowerCase(), telepon || null, hash, status_kepegawaian || 'non_pegawai']
     );
 
     await recordAuditLog({
