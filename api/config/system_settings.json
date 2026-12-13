@@ -1,0 +1,15 @@
+{
+  "brandName": "EduA Management",
+  "primaryColor": "#203989",
+  "accentColor": "#E41A2C",
+  "currency": "IDR",
+  "dateFormat": "dd/MM/yyyy",
+  "timeFormat": "24h",
+  "attendanceGraceMinutes": 15,
+  "words": {
+    "student": "Siswa",
+    "tutor": "Tutor",
+    "session": "Sesi",
+    "subject": "Mata Pelajaran"
+  }
+}

@@ -1,0 +1,5 @@
+{
+  "watch": ["index.js", "database.js", "controllers", "middleware", "services", "config"],
+  "ext": "js,json",
+  "ignore": ["static/*", "node_modules/*"]
+}

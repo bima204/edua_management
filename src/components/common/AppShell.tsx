@@ -1,0 +1,216 @@
+import { useEffect, useState, type ReactNode } from 'react';
+import { NavLink } from 'react-router-dom';
+import {
+  LayoutDashboard, CheckSquare, TrendingUp, FileText, Calendar, Repeat,
+  BookOpen, GraduationCap, Users, UserCheck, Tablet, MapPin, CreditCard,
+  Wallet, Scale, BarChart3, Settings, ShieldCheck, PanelLeftClose,
+  PanelLeftOpen, Search, Sun, Moon, Bell, LogOut,
+} from 'lucide-react';
+import { NAV_GROUPS } from '@/lib/navigation';
+import { useTheme } from '@/services/themeContext';
+import { useLanguage } from '@/services/languageContext';
+import { useAuth } from '@/services/authContext';
+import { CommandPalette } from './CommandPalette';
+
+const ICONS: Record<string, typeof LayoutDashboard> = {
+  LayoutDashboard, CheckSquare, TrendingUp, FileText, Calendar, Repeat,
+  BookOpen, GraduationCap, Users, UserCheck, Tablet, MapPin, CreditCard,
+  Wallet, Scale, BarChart3, Settings, ShieldCheck,
+};
+
+export function AppShell({ children }: { children: ReactNode }) {
+  const [collapsed, setCollapsed] = useState<boolean>(
+    () => localStorage.getItem('edua_sidebar_collapsed') === 'true'
+  );
+  const [paletteOpen, setPaletteOpen] = useState(false);
+  const { dark, toggleTheme } = useTheme();
+  const { lang, setLang } = useLanguage();
+  const { user, logout } = useAuth();
+  const initials = (user?.fullName || 'SA')
+    .split(' ')
+    .map((n) => n[0])
+    .join('')
+    .slice(0, 2)
+    .toUpperCase();
+
+  useEffect(() => {
+    localStorage.setItem('edua_sidebar_collapsed', String(collapsed));
+  }, [collapsed]);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'b') {
+        e.preventDefault();
+        setCollapsed((prev) => !prev);
+      }
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setPaletteOpen((prev) => !prev);
+      }
+      if (e.key === 'Escape') setPaletteOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
+
+  return (
+    <div className="flex min-h-screen bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
+      <aside
+        className={`sticky top-0 flex h-screen shrink-0 flex-col border-r border-slate-200 bg-white transition-all duration-200 dark:border-slate-800 dark:bg-slate-900 ${
+          collapsed ? 'w-[76px]' : 'w-64'
+        }`}
+      >
+        <div className="flex h-16 items-center border-b border-slate-100 px-3 dark:border-slate-800">
+          <div className={`flex items-center gap-2.5 overflow-hidden ${collapsed ? 'mx-auto' : ''}`}>
+            <img
+              src="/logo-edua.jpeg"
+              alt="EduA Indonesia"
+              onError={(e) => {
+                e.currentTarget.style.display = 'none';
+              }}
+              className="h-9 w-9 shrink-0 rounded-lg object-cover ring-1 ring-slate-200 dark:ring-slate-700"
+            />
+            {!collapsed && (
+              <div className="min-w-0 leading-tight">
+                <div className="truncate text-sm font-extrabold tracking-tight text-edua-navy dark:text-white">
+                  Edu<span className="text-edua-red">A</span> Management
+                </div>
+                <div className="truncate text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                  Indonesia • Pusat
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+
+        <nav className="sidebar-scroll flex-1 overflow-y-auto px-2.5 py-3">
+          {NAV_GROUPS.map((group, idx) => (
+            <div key={group.groupId} className={idx > 0 ? 'mt-3 border-t border-slate-100 pt-3 dark:border-slate-800' : ''}>
+              {!collapsed && (
+                <div className="mb-1.5 px-2.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                  {lang === 'id' ? group.groupId : group.groupEn}
+                </div>
+              )}
+              <ul className="space-y-0.5">
+                {group.items.map((item) => {
+                  const Icon = ICONS[item.icon] || LayoutDashboard;
+                  const label = lang === 'id' ? item.labelId : item.labelEn;
+                  return (
+                    <li key={item.path}>
+                      <NavLink
+                        to={item.path}
+                        end={item.path === '/'}
+                        title={collapsed ? label : undefined}
+                        className={({ isActive }) =>
+                          `flex items-center rounded-xl text-sm font-medium transition ${
+                            collapsed ? 'justify-center px-2 py-2.5' : 'gap-2.5 px-3 py-2'
+                          } ${
+                            isActive
+                              ? 'bg-edua-navy text-white shadow-sm shadow-edua-navy/25'
+                              : 'text-slate-600 hover:bg-edua-navy-soft hover:text-edua-navy dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white'
+                          }`
+                        }
+                      >
+                        <Icon className="h-[18px] w-[18px] shrink-0" />
+                        {!collapsed && <span className="truncate">{label}</span>}
+                      </NavLink>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          ))}
+        </nav>
+
+        <div className="border-t border-slate-100 p-2.5 dark:border-slate-800">
+          {!collapsed && (
+            <div className="mb-2 flex items-center justify-between rounded-xl bg-slate-100 p-1 text-xs font-semibold dark:bg-slate-800">
+              <button
+                onClick={() => setLang('id')}
+                className={`flex-1 rounded-lg py-1 transition ${
+                  lang === 'id' ? 'bg-white text-edua-navy shadow-sm dark:bg-slate-700 dark:text-white' : 'text-slate-500'
+                }`}
+              >
+                ID
+              </button>
+              <button
+                onClick={() => setLang('en')}
+                className={`flex-1 rounded-lg py-1 transition ${
+                  lang === 'en' ? 'bg-white text-edua-navy shadow-sm dark:bg-slate-700 dark:text-white' : 'text-slate-500'
+                }`}
+              >
+                EN
+              </button>
+            </div>
+          )}
+          <button
+            onClick={() => setCollapsed((c) => !c)}
+            title="Toggle Sidebar (Ctrl + B)"
+            className="flex w-full items-center justify-center gap-2 rounded-xl border border-slate-200 px-2.5 py-2 text-xs font-semibold text-slate-600 transition hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
+          >
+            {collapsed ? <PanelLeftOpen className="h-4 w-4" /> : <PanelLeftClose className="h-4 w-4" />}
+            {!collapsed && <span>{lang === 'id' ? 'Tutup Sidebar' : 'Collapse'} (Ctrl+B)</span>}
+          </button>
+        </div>
+      </aside>
+
+      <div className="flex min-w-0 flex-1 flex-col">
+        <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-slate-200 bg-white/85 px-6 backdrop-blur-md dark:border-slate-800 dark:bg-slate-900/85">
+          <button
+            onClick={() => setPaletteOpen(true)}
+            className="flex w-full max-w-sm items-center justify-between rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs text-slate-500 transition hover:border-edua-navy/40 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-400"
+          >
+            <span className="inline-flex items-center gap-2">
+              <Search className="h-3.5 w-3.5" />
+              {lang === 'id' ? 'Cari menu, siswa, tutor, invoice...' : 'Search menus, students, tutors...'}
+            </span>
+            <kbd className="rounded border border-slate-300 bg-white px-1.5 py-0.5 text-[10px] font-semibold dark:border-slate-600 dark:bg-slate-900">
+              Ctrl K
+            </kbd>
+          </button>
+
+          <div className="ml-4 flex items-center gap-2">
+            <button
+              onClick={toggleTheme}
+              title="Toggle Dark / Light Mode"
+              className="rounded-xl border border-slate-200 p-2 text-slate-600 transition hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
+            >
+              {dark ? <Sun className="h-4 w-4 text-amber-400" /> : <Moon className="h-4 w-4" />}
+            </button>
+            <button
+              title="Notifikasi"
+              className="relative rounded-xl border border-slate-200 p-2 text-slate-600 transition hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
+            >
+              <Bell className="h-4 w-4" />
+              <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-edua-red" />
+            </button>
+            <div className="ml-1 flex items-center gap-2.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 dark:border-slate-700 dark:bg-slate-800">
+              <div className="flex h-7 w-7 items-center justify-center rounded-full bg-edua-navy text-xs font-bold text-white">
+                {initials}
+              </div>
+              <div className="hidden leading-tight sm:block">
+                <div className="text-xs font-semibold">{user?.fullName || 'Super Admin'}</div>
+                <div className="text-[10px] text-slate-500">{user?.email || 'admin@edua.id'}</div>
+              </div>
+            </div>
+            <button
+              onClick={logout}
+              title={lang === 'id' ? 'Keluar' : 'Logout'}
+              className="rounded-xl border border-slate-200 p-2 text-edua-red transition hover:bg-edua-red-soft dark:border-slate-700 dark:hover:bg-red-950/50"
+            >
+              <LogOut className="h-4 w-4" />
+            </button>
+          </div>
+        </header>
+
+        <main className="flex-1 p-6">{children}</main>
+
+        <footer className="border-t border-slate-200 px-6 py-3 text-center text-xs text-slate-400 dark:border-slate-800">
+          © 2026 <span className="font-semibold text-edua-navy dark:text-blue-400">EduA Indonesia</span> — Platform Manajemen Bimbingan Belajar Terpadu
+        </footer>
+      </div>
+
+      <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} />
+    </div>
+  );
+}
