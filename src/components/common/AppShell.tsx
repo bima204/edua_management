@@ -1,10 +1,10 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { NavLink } from 'react-router-dom';
+import { NavLink, useLocation } from 'react-router-dom';
 import {
   LayoutDashboard, CheckSquare, TrendingUp, FileText, Calendar, Repeat,
   BookOpen, GraduationCap, Users, UserCheck, Tablet, MapPin, CreditCard,
   Wallet, Scale, BarChart3, Settings, ShieldCheck, PanelLeftClose,
-  PanelLeftOpen, Search, Sun, Moon, Bell, LogOut,
+  PanelLeftOpen, Search, Sun, Moon, Bell, LogOut, ChevronDown,
 } from 'lucide-react';
 import { NAV_GROUPS } from '@/lib/navigation';
 import { useTheme } from '@/services/themeContext';
@@ -23,6 +23,28 @@ export function AppShell({ children }: { children: ReactNode }) {
     () => localStorage.getItem('edua_sidebar_collapsed') === 'true'
   );
   const [paletteOpen, setPaletteOpen] = useState(false);
+  const location = useLocation();
+  const [openGroups, setOpenGroups] = useState<Record<string, boolean>>(() => {
+    const init: Record<string, boolean> = { Utama: true };
+    for (const g of NAV_GROUPS) {
+      if (g.items.some((i) => i.path === window.location.pathname)) {
+        init[g.groupId] = true;
+      }
+    }
+    return init;
+  });
+
+  // Auto-buka grup dropdown yang berisi halaman aktif
+  useEffect(() => {
+    const activeGroup = NAV_GROUPS.find((g) => g.items.some((i) => i.path === location.pathname));
+    if (activeGroup) {
+      setOpenGroups((prev) => (prev[activeGroup.groupId] ? prev : { ...prev, [activeGroup.groupId]: true }));
+    }
+  }, [location.pathname]);
+
+  const toggleGroup = (groupId: string) => {
+    setOpenGroups((prev) => ({ ...prev, [groupId]: !prev[groupId] }));
+  };
   const { dark, toggleTheme } = useTheme();
   const { lang, setLang } = useLanguage();
   const { user, logout } = useAuth();
@@ -84,42 +106,70 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
 
         <nav className="sidebar-scroll flex-1 overflow-y-auto px-2.5 py-3">
-          {NAV_GROUPS.map((group, idx) => (
-            <div key={group.groupId} className={idx > 0 ? 'mt-3 border-t border-slate-100 pt-3 dark:border-slate-800' : ''}>
-              {!collapsed && (
-                <div className="mb-1.5 px-2.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                  {lang === 'id' ? group.groupId : group.groupEn}
-                </div>
-              )}
-              <ul className="space-y-0.5">
-                {group.items.map((item) => {
-                  const Icon = ICONS[item.icon] || LayoutDashboard;
-                  const label = lang === 'id' ? item.labelId : item.labelEn;
-                  return (
-                    <li key={item.path}>
-                      <NavLink
-                        to={item.path}
-                        end={item.path === '/'}
-                        title={collapsed ? label : undefined}
-                        className={({ isActive }) =>
-                          `flex items-center rounded-xl text-sm font-medium transition ${
-                            collapsed ? 'justify-center px-2 py-2.5' : 'gap-2.5 px-3 py-2'
-                          } ${
-                            isActive
-                              ? 'bg-edua-navy text-white shadow-sm shadow-edua-navy/25'
-                              : 'text-slate-600 hover:bg-edua-navy-soft hover:text-edua-navy dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white'
-                          }`
-                        }
-                      >
-                        <Icon className="h-[18px] w-[18px] shrink-0" />
-                        {!collapsed && <span className="truncate">{label}</span>}
-                      </NavLink>
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
-          ))}
+          {NAV_GROUPS.map((group, idx) => {
+            const isMain = group.groupId === 'Utama';
+            const isOpen = isMain || collapsed || !!openGroups[group.groupId];
+            const hasActiveChild = group.items.some((i) => i.path === location.pathname);
+
+            return (
+              <div key={group.groupId} className={idx > 0 ? 'mt-2 border-t border-slate-100 pt-2 dark:border-slate-800' : ''}>
+                {!collapsed && !isMain && (
+                  <button
+                    type="button"
+                    onClick={() => toggleGroup(group.groupId)}
+                    className={`mb-1 flex w-full items-center justify-between rounded-xl px-2.5 py-2 text-left text-[11px] font-bold uppercase tracking-wider transition ${
+                      hasActiveChild
+                        ? 'text-edua-navy dark:text-blue-300'
+                        : 'text-slate-500 hover:bg-slate-100 hover:text-slate-800 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white'
+                    }`}
+                  >
+                    <span className="truncate">{lang === 'id' ? group.groupId : group.groupEn}</span>
+                    <ChevronDown
+                      className={`h-3.5 w-3.5 shrink-0 transition-transform duration-200 ${
+                        isOpen ? 'rotate-180' : ''
+                      }`}
+                    />
+                  </button>
+                )}
+
+                {!collapsed && isMain && (
+                  <div className="mb-1 px-2.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                    {lang === 'id' ? group.groupId : group.groupEn}
+                  </div>
+                )}
+
+                {isOpen && (
+                  <ul className={`space-y-0.5 ${!collapsed && !isMain ? 'ml-2 border-l border-slate-200 pl-2 dark:border-slate-700' : ''}`}>
+                    {group.items.map((item) => {
+                      const Icon = ICONS[item.icon] || LayoutDashboard;
+                      const label = lang === 'id' ? item.labelId : item.labelEn;
+                      return (
+                        <li key={item.path}>
+                          <NavLink
+                            to={item.path}
+                            end={item.path === '/'}
+                            title={collapsed ? label : undefined}
+                            className={({ isActive }) =>
+                              `flex items-center rounded-xl text-sm font-medium transition ${
+                                collapsed ? 'justify-center px-2 py-2.5' : 'gap-2.5 px-3 py-2'
+                              } ${
+                                isActive
+                                  ? 'bg-edua-navy text-white shadow-sm shadow-edua-navy/25'
+                                  : 'text-slate-600 hover:bg-edua-navy-soft hover:text-edua-navy dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white'
+                              }`
+                            }
+                          >
+                            <Icon className="h-[18px] w-[18px] shrink-0" />
+                            {!collapsed && <span className="truncate">{label}</span>}
+                          </NavLink>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
+              </div>
+            );
+          })}
         </nav>
 
         <div className="border-t border-slate-100 p-2.5 dark:border-slate-800">

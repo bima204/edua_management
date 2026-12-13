@@ -87,17 +87,3 @@ CREATE TABLE IF NOT EXISTS `pengumuman` (
   `dibuat_pada` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   CONSTRAINT `fk_pengumuman_cabang` FOREIGN KEY (`cabang_id`) REFERENCES `cabang`(`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
--- Seed awal barang inventaris & hari libur contoh
-SET @cb = (SELECT `id` FROM `cabang` WHERE `kode` = 'PUSAT' LIMIT 1);
-
-INSERT INTO `barang_inventaris` (`cabang_id`, `kode_barang`, `nama_barang`, `kategori`, `harga_jual`, `stok`, `batas_minimum`) VALUES
-  (@cb, 'MOD-MTK-01', 'Modul Matematika EduA', 'Modul / Buku', 65000.00, 25, 5),
-  (@cb, 'MOD-ING-01', 'Workbook English EduA', 'Modul / Buku', 70000.00, 18, 5),
-  (@cb, 'SRG-EDUA', 'Seragam Kaos EduA', 'Seragam', 120000.00, 4, 5)
-ON DUPLICATE KEY UPDATE `nama_barang` = VALUES(`nama_barang`);
-
-INSERT INTO `hari_libur` (`cabang_id`, `tanggal`, `nama_libur`, `sumber`) VALUES
-  (@cb, '2026-12-25', 'Hari Raya Natal', 'Nasional'),
-  (@cb, '2027-01-01', 'Tahun Baru Masehi', 'Nasional')
-ON DUPLICATE KEY UPDATE `nama_libur` = VALUES(`nama_libur`);
