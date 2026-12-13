@@ -94,7 +94,7 @@ export function AccountingReportsPage() {
             Laporan Keuangan Resmi (Single Source of Truth)
           </h1>
           <p className="mt-0.5 text-sm text-slate-500">
-            Laba Rugi, Neraca, <strong>Buku Besar</strong>, & <strong>Arus Kas</strong> — 100% sinkron dari tabel <code className="font-mono text-xs">detail_jurnal</code>.
+            Laba Rugi, Neraca, <strong>Buku Besar</strong>, & <strong>Arus Kas</strong> berdasarkan transaksi tercatat.
           </p>
         </div>
 

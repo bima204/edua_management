@@ -25,7 +25,7 @@ export function IntakeFormPage() {
             Formulir Pendaftaran Publik (Intake Form)
           </h1>
           <p className="mt-0.5 text-sm text-slate-500">
-            Semua toggle field tersinkron penuh dengan live preview (termasuk <strong>Minat Mapel</strong> — fix bug Westra!).
+            Atur kolom yang ditampilkan pada formulir pendaftaran publik secara langsung.
           </p>
         </div>
         <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-700">

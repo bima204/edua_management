@@ -82,7 +82,7 @@ export function PayrollPage() {
             Payroll & Slip Gaji Otomatis
           </h1>
           <p className="mt-0.5 text-sm text-slate-500">
-            Dihitung dari <code className="font-mono text-xs">tutor_aktual_id</code> (honor Substitute otomatis berpindah) & akun beban terpisah <strong>Tetap (5-10101)</strong> vs <strong>Tidak Tetap (5-10102)</strong>!
+            Rekap otomatis sesi mengajar, termasuk sesi pengganti, beserta pengelompokan akun beban gaji.
           </p>
         </div>
 

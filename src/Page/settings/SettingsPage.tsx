@@ -44,7 +44,7 @@ export function SettingsPage() {
           Branding & Terminologi (Words)
         </h1>
         <p className="mt-0.5 text-sm text-slate-500">
-          Konfigurasi identitas merek & istilah <em>white-label</em> ala Westra — tersimpan di tabel <code className="font-mono text-xs">pengaturan_aplikasi</code>.
+          Konfigurasi identitas merek, warna, dan istilah tampilan platform.
         </p>
       </div>
 

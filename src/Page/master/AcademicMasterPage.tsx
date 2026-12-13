@@ -41,7 +41,7 @@ export function AcademicMasterPage() {
       setCoa(res.data.baganAkun || []);
       setZona(res.data.areaPresensi || []);
     } catch {
-      notify('err', 'Gagal memuat data master dari MySQL.');
+      notify('err', 'Gagal memuat data master.');
     }
   };
 
@@ -138,7 +138,7 @@ export function AcademicMasterPage() {
       <div>
         <h1 className="text-2xl font-extrabold tracking-tight">Master Akademik & Referensi</h1>
         <p className="mt-0.5 text-sm text-slate-500">
-          Kelola data inti terhubung langsung ke MySQL XAMPP (<code className="font-mono text-xs">edua_management</code>).
+          Kelola tahun ajaran, mata pelajaran, program belajar, bagan akun, dan area presensi.
         </p>
       </div>
 

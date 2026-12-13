@@ -25,7 +25,7 @@ export function TodoPage() {
           To-do & Follow-up Hub
         </h1>
         <p className="mt-0.5 text-sm text-slate-500">
-          Daftar tugas otomatis yang perlu segera ditindaklanjuti hari ini dari MySQL.
+          Daftar tugas yang perlu segera ditindaklanjuti hari ini.
         </p>
       </div>
 

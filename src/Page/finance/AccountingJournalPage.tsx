@@ -81,10 +81,10 @@ export function AccountingJournalPage() {
       <div>
         <h1 className="flex items-center gap-2 text-2xl font-extrabold tracking-tight">
           <Scale className="h-6 w-6 text-edua-navy dark:text-blue-400" />
-          Jurnal Umum & Buku Besar (Anti-Bug)
+          Jurnal Umum & Buku Besar
         </h1>
         <p className="mt-0.5 text-sm text-slate-500">
-          Dijaga oleh constraint MySQL InnoDB <code className="font-mono text-xs">total_debet = total_kredit</code> agar mustahil terjadi jurnal berat sebelah seperti eBimbel.
+          Seluruh entri jurnal dipastikan seimbang antara total Debet dan Kredit.
         </p>
       </div>
 

@@ -52,9 +52,6 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
             placeholder={lang === 'id' ? 'Cari menu atau modul EduA...' : 'Search menus or modules...'}
             className="w-full bg-transparent text-sm outline-none placeholder:text-slate-400"
           />
-          <kbd className="rounded border border-slate-200 px-1.5 py-0.5 text-[10px] font-medium text-slate-500 dark:border-slate-700">
-            ESC
-          </kbd>
         </div>
 
         <div className="max-h-72 overflow-y-auto p-2">
@@ -86,7 +83,6 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
           <span className="inline-flex items-center gap-1">
             <Command className="h-3 w-3" /> EduA Quick Jump
           </span>
-          <span>Ctrl + K • Sidebar Ctrl + B</span>
         </div>
       </div>
     </div>

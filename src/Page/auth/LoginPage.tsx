@@ -22,7 +22,7 @@ export function LoginPage() {
     } catch (err: unknown) {
       const msg =
         (err as { response?: { data?: { message?: string } } })?.response?.data?.message ||
-        'Gagal masuk. Pastikan API & XAMPP MySQL sudah aktif.';
+        'Gagal masuk. Periksa kembali email dan kata sandi Anda.';
       setError(msg);
     } finally {
       setSubmitting(false);
@@ -64,7 +64,7 @@ export function LoginPage() {
 
           <div className="mt-8 flex items-center gap-2 rounded-xl bg-white/10 px-3.5 py-2.5 text-xs text-blue-100">
             <ShieldCheck className="h-4 w-4 shrink-0 text-emerald-300" />
-            <span>Dilindungi JWT Auth, RBAC, & Audit Trail MySQL InnoDB</span>
+            <span>Akses aman dengan enkripsi akun dan riwayat aktivitas</span>
           </div>
         </div>
 

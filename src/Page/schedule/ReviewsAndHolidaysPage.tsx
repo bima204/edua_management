@@ -67,7 +67,7 @@ export function ReviewsAndHolidaysPage() {
           <Star className="h-6 w-6 text-amber-500" />
           Ulasan Dua Arah & Kalender Hari Libur
         </h1>
-        <p className="mt-0.5 text-sm text-slate-500">Evaluasi timbal balik Siswa ↔ Tutor ala Westra & pengelolaan hari libur nasional/lembaga.</p>
+        <p className="mt-0.5 text-sm text-slate-500">Evaluasi timbal balik Siswa ↔ Tutor dan pengelolaan kalender hari libur.</p>
       </div>
 
       {toast && (

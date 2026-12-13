@@ -72,7 +72,7 @@ export function DashboardPage() {
         >
           {health ? <CheckCircle2 className="h-3.5 w-3.5" /> : <AlertCircle className="h-3.5 w-3.5" />}
           <Database className="h-3.5 w-3.5" />
-          {health ? `MySQL Connected: ${health.database}` : 'API/MySQL belum aktif (jalankan npm run dev)'}
+          {health ? 'Sistem Online' : 'Koneksi Terputus'}
         </div>
       </div>
 
@@ -102,8 +102,8 @@ export function DashboardPage() {
         <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 lg:col-span-2">
           <div className="mb-4 flex items-center justify-between">
             <div>
-              <h2 className="text-base font-bold">Tren Arus Kas (Live MySQL Ledger)</h2>
-              <p className="text-xs text-slate-500">Dihitung langsung dari <code className="font-mono">jurnal_umum</code> & <code className="font-mono">detail_jurnal</code></p>
+              <h2 className="text-base font-bold">Tren Arus Kas</h2>
+              <p className="text-xs text-slate-500">Perbandingan pemasukan dan beban 6 bulan terakhir</p>
             </div>
             <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">
               Real-Time
@@ -132,12 +132,12 @@ export function DashboardPage() {
         <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
           <div className="mb-4 flex items-center gap-2">
             <BookOpen className="h-4 w-4 text-edua-navy dark:text-blue-400" />
-            <h2 className="text-base font-bold">Program Belajar (Live MySQL)</h2>
+            <h2 className="text-base font-bold">Program Belajar</h2>
           </div>
           <div className="space-y-2.5">
             {(summary?.programs ?? []).length === 0 ? (
               <p className="text-xs text-slate-400">
-                Jalankan <code className="font-mono">npm run dev</code> di root folder untuk memuat data program dari MySQL.
+                Belum ada program belajar yang tersedia.
               </p>
             ) : (
               summary?.programs.map((p) => (
@@ -152,15 +152,6 @@ export function DashboardPage() {
                 </div>
               ))
             )}
-          </div>
-
-          <div className="mt-5 rounded-xl bg-edua-navy-soft p-3.5 text-xs text-edua-navy dark:bg-slate-800 dark:text-blue-200">
-            <div className="font-bold">Pintasan Produktivitas</div>
-            <ul className="mt-1.5 space-y-1 text-[11px]">
-              <li>• <kbd className="font-mono font-bold">Ctrl + B</kbd> — Buka / tutup sidebar lega</li>
-              <li>• <kbd className="font-mono font-bold">Ctrl + K</kbd> — Quick jump ke semua modul</li>
-              <li>• Format otomatis: <span className="font-mono">dd/mm/yyyy</span>, 24 jam, <span className="font-mono">Rp</span></li>
-            </ul>
           </div>
         </div>
       </div>

@@ -49,10 +49,10 @@ export function GpsAttendancePage() {
         <div>
           <h1 className="flex items-center gap-2 text-2xl font-extrabold tracking-tight">
             <MapPin className="h-6 w-6 text-edua-navy dark:text-blue-400" />
-            Presensi GPS Staf (Geofencing Haversine)
+            Presensi GPS Staf
           </h1>
           <p className="mt-0.5 text-sm text-slate-500">
-            Validasi jarak koordinat perangkat terhadap radius resmi di tabel <code className="font-mono text-xs">area_presensi</code>.
+            Validasi jarak lokasi perangkat terhadap radius cabang yang telah ditentukan.
           </p>
         </div>
 

@@ -42,7 +42,7 @@ export function AuditLogPage() {
             Audit Trail Sistem
           </h1>
           <p className="mt-0.5 text-sm text-slate-500">
-            Catatan permanen setiap login & perubahan data penting dari tabel <code className="font-mono text-xs">log_audit</code>.
+            Riwayat aktivitas login dan perubahan data penting di dalam sistem.
           </p>
         </div>
 

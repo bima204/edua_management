@@ -109,15 +109,12 @@ export function SubstituteRequestsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <span className="inline-flex rounded-full bg-edua-red-soft px-3 py-0.5 text-[10px] font-bold uppercase tracking-wider text-edua-red">
-          Fitur Unggulan EduA — Tidak Ada di Westra & eBimbel
-        </span>
-        <h1 className="mt-2 flex items-center gap-2 text-2xl font-extrabold tracking-tight">
+        <h1 className="flex items-center gap-2 text-2xl font-extrabold tracking-tight">
           <Repeat className="h-6 w-6 text-edua-navy dark:text-blue-400" />
-          Substitute Tutor & Realokasi Honor Otomatis
+          Penggantian Tutor & Realokasi Honor
         </h1>
         <p className="mt-0.5 text-sm text-slate-500">
-          Saat Tutor A izin dan digantikan Tutor B, klik <strong>Setujui & Alihkan Honor</strong> — sistem otomatis memindahkan hak jadwal & honor dalam 1 transaksi MySQL InnoDB!
+          Kelola pengajuan izin tutor dan pengalihan jadwal beserta hak honor sesi secara otomatis.
         </p>
       </div>
 

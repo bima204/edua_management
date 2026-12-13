@@ -9,13 +9,14 @@
 - [x] Setup struktur monorepo sesuai `tech.md` (tanpa folder `frontend/` & `backend/` — pakai `src/`, `api/`, `app.js`, `public/`, `concurrently` port `5173` & `5001`)
 - [x] Jalankan **XAMPP (Apache & MySQL)** dan buat database baru `edua_management` via **phpMyAdmin** (collation `utf8mb4_unicode_ci`, storage engine **`InnoDB`** wajib agar mendukung ACID Transaction & Foreign Key)
 - [x] Siapkan `api/migrations/01_init_schema.sql` & `api/migrations/02_seed_initial_data.sql` (**nama tabel & kolom 100% Bahasa Indonesia**) dan koneksi `.env` di root (`DB_HOST=localhost`, `DB_PORT=3306`, `DB_USER=root`, `DB_PASS=`, `DB_NAME=edua_management`)
-- [x] Rancang & migrasikan skema SQL (MySQL/MariaDB) ke XAMPP phpMyAdmin — **24 tabel InnoDB aktif**, semua nominal uang pakai **`DECIMAL(15,2)`**:
+- [x] Rancang & migrasikan skema SQL (MySQL/MariaDB) ke XAMPP phpMyAdmin — **30 tabel InnoDB aktif** (`01_init_schema.sql`, `02_seed_initial_data.sql`, `03_add_remaining_modules.sql`), semua nominal uang pakai **`DECIMAL(15,2)`**:
   - [x] Fondasi: `cabang`, `pengguna`, `peran`, `izin_peran`, `log_audit`, `pengaturan_aplikasi`
   - [x] CRM & Akademik: `sumber_prospek`, `prospek`, `tahun_ajaran`, `mata_pelajaran`, `program_belajar`, `paket_belajar`, `siswa`, `tutor`
   - [x] Jadwal & Substitute: `sesi_kelas`, `pengajuan_pengganti`
   - [x] Presensi: `area_presensi`
   - [x] Keuangan: `pendaftaran_paket`, `tagihan`, `pembayaran`
   - [x] Payroll & Akuntansi: `komponen_gaji`, `bagan_akun`, `jurnal_umum`, `detail_jurnal`
+  - [x] Modul Lanjutan: `barang_inventaris`, `penjualan_lain`, `hari_libur`, `ulasan_sesi`, `presensi_pegawai`, `pengumuman`
 - [x] Tambahkan MySQL/InnoDB constraints anti-bug (ditambah validasi transaksi di backend untuk kompatibilitas MariaDB versi XAMPP lama):
   - [x] `CHECK (total_debet = total_kredit AND total_debet > 0)` pada `jurnal_umum` (plus *strict check* di controller transaksi API)
   - [x] `UNIQUE (cabang_id, label)` pada `tahun_ajaran`
@@ -52,12 +53,12 @@
 ---
 
 ## Fase 2 — CRM, Direktori Siswa/Guru, Penjadwalan & Presensi Hibrida
-- [ ] **CRM & Akuisisi Siswa**:
+- [x] **CRM & Akuisisi Siswa**:
   - [x] `Lead Sources` terhubung ke `sumber_prospek` (read & dropdown di Leads Pipeline)
   - [x] `Leads Pipeline` (`src/Page/crm/LeadsPage.tsx` — stage: Baru → Dihubungi → Jadwal Trial → Selesai Trial → Bergabung / Batal, KPI, **1-klik konversi Prospek → Siswa ACID transaction**)
   - [x] **Public Intake Form** tanpa login (`/daftar` publik + `/intake-form` admin config, live preview HP, **sinkron penuh semua toggle termasuk `Minat Mata Pelajaran` — fix bug Westra!**, tombol share WhatsApp)
   - [x] `To-do & Follow-up Hub` harian (`src/Page/dashboard/TodoPage.tsx` — prospek aktif, substitute pending, & tagihan jatuh tempo)
-- [ ] **Direktori Siswa & Tutor**:
+- [x] **Direktori Siswa & Tutor**:
   - [x] CRUD Siswa (`src/Page/people/StudentsPage.tsx` — search, filter status, kode akses wali 6 digit, audit log) *(menyusul: Grup Siswa, Custom Fields, Import/Export CSV)*
   - [x] CRUD Tutor (`src/Page/people/TutorsPage.tsx` — status kepegawaian Tetap / Kontrak / Tidak Tetap, tarif per sesi, toggle aktif, audit log)
 - [ ] **Penjadwalan Interaktif**:
@@ -104,13 +105,13 @@
   - [x] Auto-posting jurnal seimbang saat pembayaran tagihan siswa (`DEBET: Kas/Bank/Gateway`, `KREDIT: Pendapatan Jasa Bimbel`)
   - [x] Enforced MySQL **InnoDB transaction** (`START TRANSACTION ... COMMIT / ROLLBACK`) + invariant check `SUM(debet) = SUM(kredit)` di SQL & backend
   - [x] Form `+ Jurnal Manual` (`src/Page/finance/AccountingJournalPage.tsx`) untuk beban operasional, gaji, & penyesuaian
-- [ ] **Laporan Keuangan Resmi (Single Source of Truth)** (`src/Page/finance/AccountingReportsPage.tsx`):
+- [x] **Laporan Keuangan Resmi (Single Source of Truth)** (`src/Page/finance/AccountingReportsPage.tsx`):
   - [x] **Jurnal Umum** (nomor referensi unik `JRN-...`)
   - [x] **Buku Besar** (`Ledger` dengan saldo berjalan per akun)
   - [x] **Laba Rugi** (**filter `Tanggal Awal` & `Tanggal Akhir` lengkap — fix bug eBimbel!**)
   - [x] **Neraca** (2 kolom Aset vs Pasiva, indikator `BALANCE` otomatis, 100% sinkron!)
   - [x] **Arus Kas/Bank** (Kas Masuk, Kas Keluar, Arus Kas Bersih + sheet Excel) *(menyusul: Perubahan Modal)*
-  - [x] Export Excel (`.xlsx` via SheetJS — 2 sheet: `Laba Rugi` & `Neraca`) + `Export Excel` & `Cetak Rekap` di Payroll
+  - [x] Export Excel (`.xlsx` via SheetJS — **3 sheet**: `Laba Rugi`, `Neraca`, & `Arus Kas`) + `Export Excel` & `Cetak Rekap` di Payroll
 - [x] **Dashboard Eksekutif & Operasional**:
   - [x] Grafik **Recharts** live dari `jurnal_umum` + `detail_jurnal` (tren pemasukan vs beban 6 bulan terakhir)
   - [x] KPI real-time (siswa aktif, tutor aktif, leads terbuka, sesi hari ini, pengajuan substitute, tunggakan aktif)
