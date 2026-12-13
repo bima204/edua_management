@@ -2,7 +2,8 @@ import { pool } from '../database.js';
 import { recordAuditLog } from '../services/auditLogger.js';
 
 async function getCabangId(req) {
-  if (req.body?.cabang_id) return Number(req.body.cabang_id);
+  if (req.body?.cabang_id && req.user?.role === 'owner') return Number(req.body.cabang_id);
+  if (req.activeBranchId) return Number(req.activeBranchId);
   if (req.user?.cabangId) return Number(req.user.cabangId);
   const [rows] = await pool.query('SELECT id FROM cabang ORDER BY id ASC LIMIT 1');
   return rows[0]?.id ?? 1;
@@ -17,6 +18,10 @@ export async function listSesi(req, res) {
     const params = [];
     const clauses = [];
 
+    if (req.activeBranchId) {
+      clauses.push('sk.cabang_id = ?');
+      params.push(req.activeBranchId);
+    }
     if (tanggal) {
       clauses.push('DATE(sk.waktu_mulai) = ?');
       params.push(tanggal);
@@ -45,9 +50,10 @@ export async function listSesi(req, res) {
       params
     );
 
-    const [siswa] = await pool.query("SELECT id, nis, nama_lengkap FROM siswa WHERE status = 'aktif' ORDER BY nama_lengkap");
-    const [tutor] = await pool.query('SELECT id, nip, nama_lengkap, tarif_per_sesi FROM tutor WHERE status_aktif = 1 ORDER BY nama_lengkap');
-    const [mapel] = await pool.query('SELECT id, kode, nama FROM mata_pelajaran WHERE status_aktif = 1 ORDER BY nama');
+    const bAnd = req.activeBranchId ? ` AND cabang_id = ${Number(req.activeBranchId)}` : '';
+    const [siswa] = await pool.query(`SELECT id, nis, nama_lengkap FROM siswa WHERE status = 'aktif'${bAnd} ORDER BY nama_lengkap`);
+    const [tutor] = await pool.query(`SELECT id, nip, nama_lengkap, tarif_per_sesi FROM tutor WHERE status_aktif = 1${bAnd} ORDER BY nama_lengkap`);
+    const [mapel] = await pool.query(`SELECT id, kode, nama FROM mata_pelajaran WHERE status_aktif = 1${bAnd} ORDER BY nama`);
 
     return res.json({ sesi, refs: { siswa, tutor, mapel } });
   } catch (err) {
@@ -161,8 +167,13 @@ export async function deleteSesi(req, res) {
 }
 
 // --- SUBSTITUTE TUTOR & AUTOMATED HONOR REALLOCATION ---
-export async function listPengganti(_req, res) {
+export async function listPengganti(req, res) {
   try {
+    const bId = req.activeBranchId ? Number(req.activeBranchId) : null;
+    const skWhere = bId ? `WHERE sk.cabang_id = ${bId}` : '';
+    const tAnd = bId ? ` AND t.cabang_id = ${bId}` : '';
+    const bAnd = bId ? ` AND cabang_id = ${bId}` : '';
+
     const [requests] = await pool.query(
       `SELECT pp.*,
               sk.waktu_mulai, sk.waktu_selesai, sk.nominal_honor, sk.nama_lokasi, sk.status AS status_sesi,
@@ -176,6 +187,7 @@ export async function listPengganti(_req, res) {
        LEFT JOIN siswa s ON s.id = sk.siswa_id
        JOIN tutor ta ON ta.id = pp.tutor_asal_id
        LEFT JOIN tutor tp ON tp.id = pp.tutor_pengganti_id
+       ${skWhere}
        ORDER BY pp.id DESC`
     );
 
@@ -186,7 +198,7 @@ export async function listPengganti(_req, res) {
               COALESCE((SELECT SUM(nominal_honor) FROM sesi_kelas WHERE tutor_aktual_id = t.id AND status != 'dibatalkan'), 0) AS honor_aktual_setelah_pengganti,
               (SELECT COUNT(*) FROM sesi_kelas WHERE tutor_aktual_id = t.id AND status != 'dibatalkan') AS jumlah_sesi_aktual
        FROM tutor t
-       WHERE t.status_aktif = 1
+       WHERE t.status_aktif = 1${tAnd}
        ORDER BY t.nama_lengkap`
     );
 
@@ -197,11 +209,11 @@ export async function listPengganti(_req, res) {
        JOIN mata_pelajaran m ON m.id = sk.mapel_id
        LEFT JOIN siswa s ON s.id = sk.siswa_id
        JOIN tutor ta ON ta.id = sk.tutor_aktual_id
-       WHERE sk.status IN ('terjadwal','berlangsung','selesai')
+       WHERE sk.status IN ('terjadwal','berlangsung','selesai')${bId ? ` AND sk.cabang_id = ${bId}` : ''}
        ORDER BY sk.waktu_mulai DESC
        LIMIT 100`
     );
-    const [tutor] = await pool.query('SELECT id, nama_lengkap FROM tutor WHERE status_aktif = 1 ORDER BY nama_lengkap');
+    const [tutor] = await pool.query(`SELECT id, nama_lengkap FROM tutor WHERE status_aktif = 1${bAnd} ORDER BY nama_lengkap`);
 
     return res.json({ requests, honorSummary, refs: { sesi, tutor } });
   } catch (err) {

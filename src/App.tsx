@@ -9,7 +9,6 @@ import { TodoPage } from '@/Page/dashboard/TodoPage';
 import { LoginPage } from '@/Page/auth/LoginPage';
 import { AcademicMasterPage } from '@/Page/master/AcademicMasterPage';
 import { AuditLogPage } from '@/Page/settings/AuditLogPage';
-import { SettingsPage } from '@/Page/settings/SettingsPage';
 import { UsersPage } from '@/Page/settings/UsersPage';
 import { EcosystemPage } from '@/Page/settings/EcosystemPage';
 import { AccountPage } from '@/Page/settings/AccountPage';
@@ -73,7 +72,6 @@ function ProtectedApp() {
         <Route path="/account" element={<AccountPage />} />
         <Route path="/ecosystem" element={user.roleSlug === 'owner' ? <EcosystemPage /> : <Navigate to="/" replace />} />
         <Route path="/users" element={user.roleSlug === 'owner' ? <UsersPage /> : <Navigate to="/" replace />} />
-        <Route path="/settings" element={user.roleSlug === 'owner' ? <SettingsPage /> : <Navigate to="/" replace />} />
         <Route path="/audit-logs" element={user.roleSlug === 'owner' ? <AuditLogPage /> : <Navigate to="/" replace />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

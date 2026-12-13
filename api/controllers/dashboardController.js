@@ -1,22 +1,26 @@
 import { pool } from '../database.js';
 
-export async function getDashboardSummary(_req, res) {
+export async function getDashboardSummary(req, res) {
   try {
+    const bId = req.activeBranchId; // null = semua cabang (Owner), number = filter cabang
+    const bWhere = (alias = '') => (bId ? ` AND ${alias ? alias + '.' : ''}cabang_id = ${Number(bId)}` : '');
+    const bWhereOnly = (alias = '') => (bId ? ` WHERE ${alias ? alias + '.' : ''}cabang_id = ${Number(bId)}` : '');
+
     const [[counts]] = await pool.query(`
       SELECT
-        (SELECT COUNT(*) FROM siswa WHERE status = 'aktif') AS siswa_aktif,
-        (SELECT COUNT(*) FROM tutor WHERE status_aktif = 1) AS tutor_aktif,
-        (SELECT COUNT(*) FROM prospek WHERE tahap NOT IN ('bergabung','batal')) AS prospek_terbuka,
-        (SELECT COUNT(*) FROM sesi_kelas WHERE DATE(waktu_mulai) = CURDATE()) AS sesi_hari_ini,
-        (SELECT COUNT(*) FROM pengajuan_pengganti WHERE status = 'menunggu') AS pengajuan_pengganti,
-        (SELECT COUNT(*) FROM mata_pelajaran WHERE status_aktif = 1) AS mapel_aktif,
-        (SELECT COUNT(*) FROM program_belajar WHERE status_aktif = 1) AS program_aktif,
-        (SELECT COUNT(*) FROM bagan_akun WHERE is_header = 0 AND status_aktif = 1) AS akun_aktif,
-        (SELECT COALESCE(SUM(total_tagihan - total_dibayar), 0) FROM tagihan WHERE status IN ('belum_lunas','sebagian')) AS total_tunggakan
+        (SELECT COUNT(*) FROM siswa WHERE status = 'aktif'${bWhere()}) AS siswa_aktif,
+        (SELECT COUNT(*) FROM tutor WHERE status_aktif = 1${bWhere()}) AS tutor_aktif,
+        (SELECT COUNT(*) FROM prospek WHERE tahap NOT IN ('bergabung','batal')${bWhere()}) AS prospek_terbuka,
+        (SELECT COUNT(*) FROM sesi_kelas WHERE DATE(waktu_mulai) = CURDATE()${bWhere()}) AS sesi_hari_ini,
+        (SELECT COUNT(*) FROM pengajuan_pengganti pp JOIN sesi_kelas sk ON sk.id = pp.sesi_id WHERE pp.status = 'menunggu'${bWhere('sk')}) AS pengajuan_pengganti,
+        (SELECT COUNT(*) FROM mata_pelajaran WHERE status_aktif = 1${bWhere()}) AS mapel_aktif,
+        (SELECT COUNT(*) FROM program_belajar WHERE status_aktif = 1${bWhere()}) AS program_aktif,
+        (SELECT COUNT(*) FROM bagan_akun WHERE is_header = 0 AND status_aktif = 1${bWhere()}) AS akun_aktif,
+        (SELECT COALESCE(SUM(total_tagihan - total_dibayar), 0) FROM tagihan WHERE status IN ('belum_lunas','sebagian')${bWhere()}) AS total_tunggakan
     `);
 
     const [programs] = await pool.query(
-      'SELECT id, nama AS name, honor_default_tutor AS default_tutor_fee, status_aktif AS is_active FROM program_belajar ORDER BY id ASC'
+      `SELECT id, nama AS name, honor_default_tutor AS default_tutor_fee, status_aktif AS is_active FROM program_belajar${bWhereOnly()} ORDER BY id ASC`
     );
     const [leadSources] = await pool.query(
       'SELECT id, nama AS name, status_aktif AS is_active FROM sumber_prospek ORDER BY id ASC'
@@ -32,7 +36,7 @@ export async function getDashboardSummary(_req, res) {
       FROM jurnal_umum ju
       JOIN detail_jurnal dj ON dj.jurnal_id = ju.id
       JOIN bagan_akun ba ON ba.id = dj.akun_id
-      WHERE ju.tanggal_jurnal >= DATE_SUB(CURDATE(), INTERVAL 6 MONTH)
+      WHERE ju.tanggal_jurnal >= DATE_SUB(CURDATE(), INTERVAL 6 MONTH)${bWhere('ju')}
       GROUP BY bulan_key, bulan
       ORDER BY bulan_key ASC
     `);

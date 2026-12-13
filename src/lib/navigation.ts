@@ -53,7 +53,7 @@ export const NAV_GROUPS: NavGroup[] = [
     groupId: 'Presensi Staf',
     groupEn: 'Staff Attendance',
     items: [
-      { labelId: 'Presensi GPS Staf', labelEn: 'Staff GPS Attendance', path: '/gps-attendance', icon: 'MapPin', phase: 'Fase 2' },
+      { labelId: 'Presensi & Rekap', labelEn: 'Staff Attendance', path: '/gps-attendance', icon: 'ClipboardList', phase: 'Fase 2' },
     ],
   },
   {
@@ -75,7 +75,6 @@ export const NAV_GROUPS: NavGroup[] = [
       { labelId: 'Akun Saya', labelEn: 'My Account', path: '/account', icon: 'Settings', phase: 'Fase 1' },
       { labelId: 'Integrasi & Cabang', labelEn: 'Ecosystem & Branches', path: '/ecosystem', icon: 'Settings', phase: 'Fase 5', ownerOnly: true },
       { labelId: 'Manajemen Pengguna', labelEn: 'Users & Security', path: '/users', icon: 'Users', phase: 'Fase 1', ownerOnly: true },
-      { labelId: 'Branding & Words', labelEn: 'Branding & Words', path: '/settings', icon: 'Settings', phase: 'Fase 1', ownerOnly: true },
       { labelId: 'Audit Trail', labelEn: 'Audit Trail', path: '/audit-logs', icon: 'ShieldCheck', phase: 'Fase 1', ownerOnly: true },
     ],
   },

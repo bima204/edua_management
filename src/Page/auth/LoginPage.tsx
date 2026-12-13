@@ -6,7 +6,7 @@ import {
 import { useAuth } from '@/services/authContext';
 
 const FEATURE_PILLS = [
-  'Presensi GPS Staf & Cabang',
+  'Presensi & Rekap Staf Cabang',
   'Penjadwalan & Substitute Otomatis',
   'Akuntansi Double-Entry & Payroll',
 ];

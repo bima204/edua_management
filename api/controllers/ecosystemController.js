@@ -85,25 +85,69 @@ export async function createCabang(req, res) {
   if (!kode || !nama) {
     return res.status(400).json({ message: 'Kode dan nama cabang wajib diisi.' });
   }
+  const conn = await pool.getConnection();
   try {
-    const [result] = await pool.query(
+    await conn.beginTransaction();
+    const [result] = await conn.query(
       'INSERT INTO cabang (kode, nama, alamat, telepon, status_aktif) VALUES (?, ?, ?, ?, 1)',
       [kode.trim().toUpperCase(), nama.trim(), alamat || null, telepon || null]
     );
+    const cabangId = result.insertId;
+
+    // Auto-buat bagan akun (COA) 3-level default untuk cabang baru
+    const headers = [
+      ['1-00000', 'ASET', 'aset', 'debet'],
+      ['2-00000', 'KEWAJIBAN', 'kewajiban', 'kredit'],
+      ['3-00000', 'MODAL', 'modal', 'kredit'],
+      ['4-00000', 'PENDAPATAN', 'pendapatan', 'kredit'],
+      ['5-00000', 'BEBAN OPERASIONAL', 'beban', 'debet'],
+    ];
+    const map = {};
+    for (const [k, n, t, s] of headers) {
+      const [r] = await conn.query(
+        'INSERT INTO bagan_akun (cabang_id, induk_id, kode_akun, nama_akun, tipe_akun, saldo_normal, is_header, status_aktif) VALUES (?, NULL, ?, ?, ?, ?, 1, 1)',
+        [cabangId, k, n, t, s]
+      );
+      map[k] = r.insertId;
+    }
+    const children = [
+      ['1-10101', '1-00000', 'Kas Tunai', 'aset', 'debet'],
+      ['1-10102', '1-00000', 'Bank BCA / Utama', 'aset', 'debet'],
+      ['1-10103', '1-00000', 'Saldo Payment Gateway (QRIS/VA)', 'aset', 'debet'],
+      ['1-10201', '1-00000', 'Piutang Siswa', 'aset', 'debet'],
+      ['2-10101', '2-00000', 'Pendapatan Diterima Dimuka', 'kewajiban', 'kredit'],
+      ['3-10101', '3-00000', 'Modal Disetor', 'modal', 'kredit'],
+      ['4-10101', '4-00000', 'Pendapatan Jasa Bimbel', 'pendapatan', 'kredit'],
+      ['4-10201', '4-00000', 'Pendapatan Lain-Lain (Buku/Modul)', 'pendapatan', 'kredit'],
+      ['5-10101', '5-00000', 'Beban Gaji Karyawan Tetap', 'beban', 'debet'],
+      ['5-10102', '5-00000', 'Beban Honor Tutor Tidak Tetap', 'beban', 'debet'],
+      ['5-10201', '5-00000', 'Beban Operasional & Utilitas', 'beban', 'debet'],
+    ];
+    for (const [k, induk, n, t, s] of children) {
+      await conn.query(
+        'INSERT INTO bagan_akun (cabang_id, induk_id, kode_akun, nama_akun, tipe_akun, saldo_normal, is_header, status_aktif) VALUES (?, ?, ?, ?, ?, ?, 0, 1)',
+        [cabangId, map[induk], k, n, t, s]
+      );
+    }
+
+    await conn.commit();
     await recordAuditLog({
       req,
       modul: 'cabang',
       aksi: 'TAMBAH',
       tipeEntitas: 'cabang',
-      idEntitas: result.insertId,
+      idEntitas: cabangId,
       keterangan: `Menambah cabang baru ${kode.toUpperCase()} - ${nama}`,
     });
-    return res.status(201).json({ id: result.insertId, message: 'Cabang berhasil ditambahkan.' });
+    return res.status(201).json({ id: cabangId, message: 'Cabang baru & bagan akun default berhasil ditambahkan.' });
   } catch (err) {
+    await conn.rollback();
     if (err.code === 'ER_DUP_ENTRY') {
       return res.status(409).json({ message: `Kode cabang "${kode}" sudah terdaftar.` });
     }
     return res.status(500).json({ message: 'Gagal menambahkan cabang.' });
+  } finally {
+    conn.release();
   }
 }
 

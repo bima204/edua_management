@@ -23,10 +23,14 @@
   }
 }
 
+html,
+body,
 .sidebar-scroll {
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
+html::-webkit-scrollbar,
+body::-webkit-scrollbar,
 .sidebar-scroll::-webkit-scrollbar {
   display: none;
 }
@@ -411,4 +415,29 @@ html.dark .shadow-md,
 html.dark .shadow-lg,
 html.dark .shadow-xl {
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25) !important;
+}
+
+/* Badge logo EduA di mode Dark Warm agar bagian biru tetap tajam & kontras */
+html.dark .brand-header {
+  border-bottom-color: var(--dark-border) !important;
+}
+html.dark .brand-logo {
+  background-color: #f3e9dc;
+  padding: 5px;
+  border-radius: 10px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.28);
+}
+html.dark .brand-title-rest {
+  color: var(--dark-text) !important;
+}
+html.dark .brand-subtitle {
+  color: var(--dark-muted) !important;
+}
+
+/* Hilangkan kotak abu-abu / outline fokus saat grafik diklik */
+.recharts-wrapper,
+.recharts-wrapper:focus,
+.recharts-surface,
+.recharts-surface:focus {
+  outline: none !important;
 }

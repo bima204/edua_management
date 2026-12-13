@@ -2,7 +2,8 @@ import { pool } from '../database.js';
 import { recordAuditLog } from '../services/auditLogger.js';
 
 async function getCabangId(req) {
-  if (req.body?.cabang_id) return Number(req.body.cabang_id);
+  if (req.body?.cabang_id && req.user?.role === 'owner') return Number(req.body.cabang_id);
+  if (req.activeBranchId) return Number(req.activeBranchId);
   if (req.user?.cabangId) return Number(req.user.cabangId);
   const [rows] = await pool.query('SELECT id FROM cabang ORDER BY id ASC LIMIT 1');
   return rows[0]?.id ?? 1;
@@ -16,6 +17,10 @@ export async function listSiswa(req, res) {
     const params = [];
     const clauses = [];
 
+    if (req.activeBranchId) {
+      clauses.push('cabang_id = ?');
+      params.push(req.activeBranchId);
+    }
     if (q) {
       clauses.push('(nama_lengkap LIKE ? OR nis LIKE ? OR telepon LIKE ? OR asal_sekolah LIKE ?)');
       const like = `%${q}%`;
@@ -144,12 +149,17 @@ export async function listTutor(req, res) {
   try {
     const q = String(req.query.q || '').trim();
     const params = [];
-    let where = '';
+    const clauses = [];
+    if (req.activeBranchId) {
+      clauses.push('cabang_id = ?');
+      params.push(req.activeBranchId);
+    }
     if (q) {
-      where = 'WHERE (nama_lengkap LIKE ? OR nip LIKE ? OR telepon LIKE ? OR email LIKE ?)';
+      clauses.push('(nama_lengkap LIKE ? OR nip LIKE ? OR telepon LIKE ? OR email LIKE ?)');
       const like = `%${q}%`;
       params.push(like, like, like, like);
     }
+    const where = clauses.length ? `WHERE ${clauses.join(' AND ')}` : '';
 
     const [rows] = await pool.query(
       `SELECT id, nip, nama_lengkap, telepon, email, status_kepegawaian, tarif_per_sesi, status_aktif, dibuat_pada

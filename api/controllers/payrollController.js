@@ -9,6 +9,7 @@ import { recordAuditLog } from '../services/auditLogger.js';
 export async function getPayrollSummary(req, res) {
   try {
     const bulan = String(req.query.bulan || new Date().toISOString().slice(0, 7)); // YYYY-MM
+    const bAnd = req.activeBranchId ? ` AND t.cabang_id = ${Number(req.activeBranchId)}` : '';
     const [rows] = await pool.query(
       `SELECT t.id, t.nip, t.nama_lengkap, t.status_kepegawaian, t.tarif_per_sesi,
               COUNT(sk.id) AS jumlah_sesi,
@@ -19,7 +20,7 @@ export async function getPayrollSummary(req, res) {
          ON sk.tutor_aktual_id = t.id
         AND sk.status != 'dibatalkan'
         AND DATE_FORMAT(sk.waktu_mulai, '%Y-%m') = ?
-       WHERE t.status_aktif = 1
+       WHERE t.status_aktif = 1${bAnd}
        GROUP BY t.id
        ORDER BY t.nama_lengkap`,
       [bulan]

@@ -10,5 +10,9 @@ api.interceptors.request.use((config) => {
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
   }
+  const activeBranch = localStorage.getItem('edua_active_branch');
+  if (activeBranch) {
+    config.headers['X-Cabang-Id'] = activeBranch;
+  }
   return config;
 });

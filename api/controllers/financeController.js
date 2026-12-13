@@ -2,7 +2,8 @@ import { pool } from '../database.js';
 import { recordAuditLog } from '../services/auditLogger.js';
 
 async function getCabangId(req) {
-  if (req.body?.cabang_id) return Number(req.body.cabang_id);
+  if (req.body?.cabang_id && req.user?.role === 'owner') return Number(req.body.cabang_id);
+  if (req.activeBranchId) return Number(req.activeBranchId);
   if (req.user?.cabangId) return Number(req.user.cabangId);
   const [rows] = await pool.query('SELECT id FROM cabang ORDER BY id ASC LIMIT 1');
   return rows[0]?.id ?? 1;
@@ -58,20 +59,26 @@ async function postJournalEntry(conn, { cabangId, tanggal, modulSumber, idSumber
 }
 
 // --- TAGIHAN & PEMBAYARAN ---
-export async function listTagihan(_req, res) {
+export async function listTagihan(req, res) {
   try {
+    const bId = req.activeBranchId ? Number(req.activeBranchId) : null;
+    const tWhere = bId ? `WHERE t.cabang_id = ${bId}` : '';
+    const sAnd = bId ? ` AND cabang_id = ${bId}` : '';
+
     const [tagihan] = await pool.query(
       `SELECT t.*, s.nama_lengkap AS nama_siswa, s.nis
        FROM tagihan t
        JOIN siswa s ON s.id = t.siswa_id
+       ${tWhere}
        ORDER BY t.id DESC`
     );
-    const [siswa] = await pool.query("SELECT id, nis, nama_lengkap FROM siswa WHERE status = 'aktif' ORDER BY nama_lengkap");
+    const [siswa] = await pool.query(`SELECT id, nis, nama_lengkap FROM siswa WHERE status = 'aktif'${sAnd} ORDER BY nama_lengkap`);
     const [pembayaran] = await pool.query(
       `SELECT p.*, t.nomor_tagihan, s.nama_lengkap AS nama_siswa
        FROM pembayaran p
        JOIN tagihan t ON t.id = p.tagihan_id
        JOIN siswa s ON s.id = t.siswa_id
+       ${tWhere}
        ORDER BY p.id DESC
        LIMIT 50`
     );
@@ -208,10 +215,14 @@ export async function recordPembayaran(req, res) {
 }
 
 // --- JURNAL UMUM ---
-export async function listJurnal(_req, res) {
+export async function listJurnal(req, res) {
   try {
+    const bId = req.activeBranchId ? Number(req.activeBranchId) : null;
+    const jWhere = bId ? `WHERE cabang_id = ${bId}` : '';
+    const baAnd = bId ? ` AND cabang_id = ${bId}` : '';
+
     const [entries] = await pool.query(
-      'SELECT * FROM jurnal_umum ORDER BY tanggal_jurnal DESC, id DESC LIMIT 100'
+      `SELECT * FROM jurnal_umum ${jWhere} ORDER BY tanggal_jurnal DESC, id DESC LIMIT 100`
     );
     const [lines] = await pool.query(
       `SELECT dj.*, ba.kode_akun, ba.nama_akun
@@ -226,7 +237,7 @@ export async function listJurnal(_req, res) {
     }
 
     const [akun] = await pool.query(
-      'SELECT id, kode_akun, nama_akun, tipe_akun FROM bagan_akun WHERE is_header = 0 AND status_aktif = 1 ORDER BY kode_akun'
+      `SELECT id, kode_akun, nama_akun, tipe_akun FROM bagan_akun WHERE is_header = 0 AND status_aktif = 1${baAnd} ORDER BY kode_akun`
     );
 
     return res.json({
@@ -288,6 +299,9 @@ export async function getLaporanKeuangan(req, res) {
   try {
     const tglAwal = String(req.query.tgl_awal || `${new Date().getFullYear()}-01-01`);
     const tglAkhir = String(req.query.tgl_akhir || new Date().toISOString().slice(0, 10));
+    const bId = req.activeBranchId ? Number(req.activeBranchId) : null;
+    const baAnd = bId ? ` AND ba.cabang_id = ${bId}` : '';
+    const juAnd = bId ? ` AND ju.cabang_id = ${bId}` : '';
 
     // 1. Laba Rugi (mendukung Tanggal Awal & Tanggal Akhir — fix bug eBimbel!)
     const [lrRows] = await pool.query(
@@ -296,8 +310,8 @@ export async function getLaporanKeuangan(req, res) {
               COALESCE(SUM(dj.kredit), 0) AS total_kredit
        FROM bagan_akun ba
        LEFT JOIN detail_jurnal dj ON dj.akun_id = ba.id
-       LEFT JOIN jurnal_umum ju ON ju.id = dj.jurnal_id AND ju.tanggal_jurnal BETWEEN ? AND ?
-       WHERE ba.is_header = 0 AND ba.tipe_akun IN ('pendapatan','beban')
+       LEFT JOIN jurnal_umum ju ON ju.id = dj.jurnal_id AND ju.tanggal_jurnal BETWEEN ? AND ?${juAnd}
+       WHERE ba.is_header = 0 AND ba.tipe_akun IN ('pendapatan','beban')${baAnd}
        GROUP BY ba.id
        ORDER BY ba.kode_akun`,
       [tglAwal, tglAkhir]
@@ -321,8 +335,8 @@ export async function getLaporanKeuangan(req, res) {
               COALESCE(SUM(dj.kredit), 0) AS total_kredit
        FROM bagan_akun ba
        LEFT JOIN detail_jurnal dj ON dj.akun_id = ba.id
-       LEFT JOIN jurnal_umum ju ON ju.id = dj.jurnal_id AND ju.tanggal_jurnal <= ?
-       WHERE ba.is_header = 0 AND ba.tipe_akun IN ('aset','kewajiban','modal')
+       LEFT JOIN jurnal_umum ju ON ju.id = dj.jurnal_id AND ju.tanggal_jurnal <= ?${juAnd}
+       WHERE ba.is_header = 0 AND ba.tipe_akun IN ('aset','kewajiban','modal')${baAnd}
        GROUP BY ba.id
        ORDER BY ba.kode_akun`,
       [tglAkhir]
@@ -347,7 +361,7 @@ export async function getLaporanKeuangan(req, res) {
          COALESCE(SUM(CASE WHEN ba.tipe_akun = 'pendapatan' THEN dj.kredit - dj.debet ELSE 0 END), 0) AS tot_pend,
          COALESCE(SUM(CASE WHEN ba.tipe_akun = 'beban' THEN dj.debet - dj.kredit ELSE 0 END), 0) AS tot_beb
        FROM detail_jurnal dj
-       JOIN jurnal_umum ju ON ju.id = dj.jurnal_id AND ju.tanggal_jurnal <= ?
+       JOIN jurnal_umum ju ON ju.id = dj.jurnal_id AND ju.tanggal_jurnal <= ?${juAnd}
        JOIN bagan_akun ba ON ba.id = dj.akun_id`,
       [tglAkhir]
     );
@@ -382,8 +396,10 @@ export async function getBukuBesar(req, res) {
     const tglAwal = String(req.query.tgl_awal || `${new Date().getFullYear()}-01-01`);
     const tglAkhir = String(req.query.tgl_akhir || new Date().toISOString().slice(0, 10));
 
+    const bId = req.activeBranchId ? Number(req.activeBranchId) : null;
+    const baAnd = bId ? ` AND cabang_id = ${bId}` : '';
     const [akunList] = await pool.query(
-      'SELECT id, kode_akun, nama_akun, saldo_normal FROM bagan_akun WHERE is_header = 0 AND status_aktif = 1 ORDER BY kode_akun'
+      `SELECT id, kode_akun, nama_akun, saldo_normal FROM bagan_akun WHERE is_header = 0 AND status_aktif = 1${baAnd} ORDER BY kode_akun`
     );
 
     const targetAkun = akunId ? akunList.find((a) => a.id === akunId) : akunList[0];
@@ -419,13 +435,15 @@ export async function getArusKas(req, res) {
     const tglAwal = String(req.query.tgl_awal || `${new Date().getFullYear()}-01-01`);
     const tglAkhir = String(req.query.tgl_akhir || new Date().toISOString().slice(0, 10));
 
+    const bId = req.activeBranchId ? Number(req.activeBranchId) : null;
+    const juAnd = bId ? ` AND ju.cabang_id = ${bId}` : '';
     const [rows] = await pool.query(
       `SELECT ju.tanggal_jurnal, ju.nomor_referensi, ju.keterangan,
               ba.kode_akun, ba.nama_akun, dj.debet AS kas_masuk, dj.kredit AS kas_keluar
        FROM detail_jurnal dj
        JOIN jurnal_umum ju ON ju.id = dj.jurnal_id
        JOIN bagan_akun ba ON ba.id = dj.akun_id
-       WHERE ba.kode_akun LIKE '1-101%' AND ju.tanggal_jurnal BETWEEN ? AND ?
+       WHERE ba.kode_akun LIKE '1-101%' AND ju.tanggal_jurnal BETWEEN ? AND ?${juAnd}
        ORDER BY ju.tanggal_jurnal ASC, ju.id ASC`,
       [tglAwal, tglAkhir]
     );

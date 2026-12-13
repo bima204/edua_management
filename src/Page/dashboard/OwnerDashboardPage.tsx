@@ -299,7 +299,7 @@ export function OwnerDashboardPage() {
                 <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
                 <XAxis dataKey="kode" tick={{ fontSize: 12 }} />
                 <YAxis tick={{ fontSize: 11 }} tickFormatter={(v) => `${Number(v) / 1000000}jt`} />
-                <Tooltip formatter={(val) => formatRupiah(Number(val))} />
+                <Tooltip cursor={false} formatter={(val) => formatRupiah(Number(val))} />
                 <Bar dataKey="pemasukan" name="Pemasukan" fill="#203989" radius={[6, 6, 0, 0]} />
                 <Bar dataKey="beban" name="Beban" fill="#E41A2C" radius={[6, 6, 0, 0]} />
               </BarChart>

@@ -56,8 +56,9 @@ export async function updateSettings(req, res) {
 }
 
 // --- JURNAL MENGAJAR DIGITAL ---
-export async function listJurnalMengajar(_req, res) {
+export async function listJurnalMengajar(req, res) {
   try {
+    const skWhere = req.activeBranchId ? `WHERE sk.cabang_id = ${Number(req.activeBranchId)}` : '';
     const [rows] = await pool.query(
       `SELECT sk.id, sk.waktu_mulai, sk.waktu_selesai, sk.status, sk.catatan,
               m.nama AS nama_mapel, s.nama_lengkap AS nama_siswa,
@@ -66,6 +67,7 @@ export async function listJurnalMengajar(_req, res) {
        JOIN mata_pelajaran m ON m.id = sk.mapel_id
        LEFT JOIN siswa s ON s.id = sk.siswa_id
        JOIN tutor ta ON ta.id = sk.tutor_aktual_id
+       ${skWhere}
        ORDER BY sk.waktu_mulai DESC
        LIMIT 100`
     );
@@ -107,10 +109,15 @@ export async function saveJurnalMengajar(req, res) {
 }
 
 // --- TO-DO & FOLLOW-UP HUB ---
-export async function getTodoHub(_req, res) {
+export async function getTodoHub(req, res) {
   try {
+    const bId = req.activeBranchId ? Number(req.activeBranchId) : null;
+    const pAnd = bId ? ` AND cabang_id = ${bId}` : '';
+    const skAnd = bId ? ` AND sk.cabang_id = ${bId}` : '';
+    const tAnd = bId ? ` AND t.cabang_id = ${bId}` : '';
+
     const [prospek] = await pool.query(
-      "SELECT id, nama_lengkap, telepon, tahap, minat_mapel FROM prospek WHERE tahap NOT IN ('bergabung','batal') ORDER BY id DESC LIMIT 10"
+      `SELECT id, nama_lengkap, telepon, tahap, minat_mapel FROM prospek WHERE tahap NOT IN ('bergabung','batal')${pAnd} ORDER BY id DESC LIMIT 10`
     );
     const [pengganti] = await pool.query(
       `SELECT pp.id, pp.alasan, m.nama AS nama_mapel, ta.nama_lengkap AS nama_tutor_asal
@@ -118,14 +125,14 @@ export async function getTodoHub(_req, res) {
        JOIN sesi_kelas sk ON sk.id = pp.sesi_id
        JOIN mata_pelajaran m ON m.id = sk.mapel_id
        JOIN tutor ta ON ta.id = pp.tutor_asal_id
-       WHERE pp.status = 'menunggu'
+       WHERE pp.status = 'menunggu'${skAnd}
        ORDER BY pp.id DESC LIMIT 10`
     );
     const [tagihan] = await pool.query(
       `SELECT t.id, t.nomor_tagihan, t.total_tagihan, t.total_dibayar, t.jatuh_tempo, s.nama_lengkap AS nama_siswa
        FROM tagihan t
        JOIN siswa s ON s.id = t.siswa_id
-       WHERE t.status IN ('belum_lunas','sebagian')
+       WHERE t.status IN ('belum_lunas','sebagian')${tAnd}
        ORDER BY t.jatuh_tempo ASC LIMIT 10`
     );
 

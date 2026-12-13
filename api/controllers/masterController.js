@@ -2,20 +2,22 @@ import { pool } from '../database.js';
 import { recordAuditLog } from '../services/auditLogger.js';
 
 async function getDefaultCabangId(req) {
-  if (req.body?.cabang_id) return Number(req.body.cabang_id);
+  if (req.body?.cabang_id && req.user?.role === 'owner') return Number(req.body.cabang_id);
+  if (req.activeBranchId) return Number(req.activeBranchId);
   if (req.user?.cabangId) return Number(req.user.cabangId);
   const [rows] = await pool.query('SELECT id FROM cabang ORDER BY id ASC LIMIT 1');
   return rows[0]?.id ?? 1;
 }
 
-export async function getMasterOverview(_req, res) {
+export async function getMasterOverview(req, res) {
   try {
+    const bWhere = req.activeBranchId ? `WHERE cabang_id = ${Number(req.activeBranchId)}` : '';
     const [cabang] = await pool.query('SELECT * FROM cabang ORDER BY id');
-    const [tahunAjaran] = await pool.query('SELECT * FROM tahun_ajaran ORDER BY tanggal_mulai DESC');
-    const [mataPelajaran] = await pool.query('SELECT * FROM mata_pelajaran ORDER BY kode');
-    const [programBelajar] = await pool.query('SELECT * FROM program_belajar ORDER BY id');
-    const [baganAkun] = await pool.query('SELECT * FROM bagan_akun ORDER BY kode_akun');
-    const [areaPresensi] = await pool.query('SELECT * FROM area_presensi ORDER BY id');
+    const [tahunAjaran] = await pool.query(`SELECT * FROM tahun_ajaran ${bWhere} ORDER BY tanggal_mulai DESC`);
+    const [mataPelajaran] = await pool.query(`SELECT * FROM mata_pelajaran ${bWhere} ORDER BY kode`);
+    const [programBelajar] = await pool.query(`SELECT * FROM program_belajar ${bWhere} ORDER BY id`);
+    const [baganAkun] = await pool.query(`SELECT * FROM bagan_akun ${bWhere} ORDER BY kode_akun`);
+    const [areaPresensi] = await pool.query(`SELECT * FROM area_presensi ${bWhere} ORDER BY id`);
 
     return res.json({ cabang, tahunAjaran, mataPelajaran, programBelajar, baganAkun, areaPresensi });
   } catch (err) {

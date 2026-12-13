@@ -2,20 +2,27 @@ import { pool } from '../database.js';
 import { recordAuditLog } from '../services/auditLogger.js';
 
 async function getCabangId(req) {
-  if (req.body?.cabang_id) return Number(req.body.cabang_id);
+  if (req.body?.cabang_id && req.user?.role === 'owner') return Number(req.body.cabang_id);
+  if (req.activeBranchId) return Number(req.activeBranchId);
   if (req.user?.cabangId) return Number(req.user.cabangId);
   const [rows] = await pool.query('SELECT id FROM cabang ORDER BY id ASC LIMIT 1');
   return rows[0]?.id ?? 1;
 }
 
 // --- PAKET BELAJAR & ENROLLMENT ---
-export async function listPaket(_req, res) {
+export async function listPaket(req, res) {
   try {
+    const bId = req.activeBranchId ? Number(req.activeBranchId) : null;
+    const prWhere = bId ? `WHERE pr.cabang_id = ${bId}` : '';
+    const ppWhere = bId ? `WHERE pp.cabang_id = ${bId}` : '';
+    const bAnd = bId ? ` AND cabang_id = ${bId}` : '';
+
     const [paket] = await pool.query(
       `SELECT p.*, pr.nama AS nama_program, m.nama AS nama_mapel
        FROM paket_belajar p
        JOIN program_belajar pr ON pr.id = p.program_id
        LEFT JOIN mata_pelajaran m ON m.id = p.mapel_id
+       ${prWhere}
        ORDER BY p.id DESC`
     );
     const [enrollment] = await pool.query(
@@ -23,11 +30,12 @@ export async function listPaket(_req, res) {
        FROM pendaftaran_paket pp
        JOIN siswa s ON s.id = pp.siswa_id
        JOIN paket_belajar pk ON pk.id = pp.paket_id
+       ${ppWhere}
        ORDER BY pp.id DESC LIMIT 100`
     );
-    const [program] = await pool.query('SELECT id, nama FROM program_belajar WHERE status_aktif = 1 ORDER BY nama');
-    const [mapel] = await pool.query('SELECT id, nama FROM mata_pelajaran WHERE status_aktif = 1 ORDER BY nama');
-    const [siswa] = await pool.query("SELECT id, nis, nama_lengkap FROM siswa WHERE status = 'aktif' ORDER BY nama_lengkap");
+    const [program] = await pool.query(`SELECT id, nama FROM program_belajar WHERE status_aktif = 1${bAnd} ORDER BY nama`);
+    const [mapel] = await pool.query(`SELECT id, nama FROM mata_pelajaran WHERE status_aktif = 1${bAnd} ORDER BY nama`);
+    const [siswa] = await pool.query(`SELECT id, nis, nama_lengkap FROM siswa WHERE status = 'aktif'${bAnd} ORDER BY nama_lengkap`);
     return res.json({ paket, enrollment, refs: { program, mapel, siswa } });
   } catch (err) {
     console.error('[PAKET] list:', err);
@@ -91,17 +99,23 @@ export async function enrollSiswaPaket(req, res) {
 }
 
 // --- INVENTARIS & PENJUALAN LAIN (OTHER INCOME + AUTO-JURNAL) ---
-export async function listOtherIncome(_req, res) {
+export async function listOtherIncome(req, res) {
   try {
-    const [barang] = await pool.query('SELECT * FROM barang_inventaris ORDER BY id DESC');
+    const bId = req.activeBranchId ? Number(req.activeBranchId) : null;
+    const bWhere = bId ? `WHERE cabang_id = ${bId}` : '';
+    const plWhere = bId ? `WHERE pl.cabang_id = ${bId}` : '';
+    const sAnd = bId ? ` AND cabang_id = ${bId}` : '';
+
+    const [barang] = await pool.query(`SELECT * FROM barang_inventaris ${bWhere} ORDER BY id DESC`);
     const [penjualan] = await pool.query(
       `SELECT pl.*, b.nama_barang, s.nama_lengkap AS nama_siswa
        FROM penjualan_lain pl
        JOIN barang_inventaris b ON b.id = pl.barang_id
        LEFT JOIN siswa s ON s.id = pl.siswa_id
+       ${plWhere}
        ORDER BY pl.id DESC LIMIT 100`
     );
-    const [siswa] = await pool.query("SELECT id, nama_lengkap FROM siswa WHERE status = 'aktif' ORDER BY nama_lengkap");
+    const [siswa] = await pool.query(`SELECT id, nama_lengkap FROM siswa WHERE status = 'aktif'${sAnd} ORDER BY nama_lengkap`);
     return res.json({ barang, penjualan, refs: { siswa } });
   } catch (err) {
     console.error('[OTHER_INCOME] list:', err);
@@ -173,18 +187,24 @@ export async function recordPenjualanLain(req, res) {
 }
 
 // --- HARI LIBUR & ULASAN DUA ARAH (TWO-WAY REVIEWS) ---
-export async function listReviewsAndHolidays(_req, res) {
+export async function listReviewsAndHolidays(req, res) {
   try {
-    const [holidays] = await pool.query('SELECT * FROM hari_libur ORDER BY tanggal ASC');
+    const bId = req.activeBranchId ? Number(req.activeBranchId) : null;
+    const hWhere = bId ? `WHERE cabang_id = ${bId}` : '';
+    const uWhere = bId ? `WHERE (s.cabang_id = ${bId} OR t.cabang_id = ${bId})` : '';
+    const bAnd = bId ? ` AND cabang_id = ${bId}` : '';
+
+    const [holidays] = await pool.query(`SELECT * FROM hari_libur ${hWhere} ORDER BY tanggal ASC`);
     const [reviews] = await pool.query(
       `SELECT u.*, s.nama_lengkap AS nama_siswa, t.nama_lengkap AS nama_tutor
        FROM ulasan_sesi u
        LEFT JOIN siswa s ON s.id = u.siswa_id
        LEFT JOIN tutor t ON t.id = u.tutor_id
+       ${uWhere}
        ORDER BY u.id DESC LIMIT 100`
     );
-    const [siswa] = await pool.query("SELECT id, nama_lengkap FROM siswa WHERE status = 'aktif' ORDER BY nama_lengkap");
-    const [tutor] = await pool.query('SELECT id, nama_lengkap FROM tutor WHERE status_aktif = 1 ORDER BY nama_lengkap');
+    const [siswa] = await pool.query(`SELECT id, nama_lengkap FROM siswa WHERE status = 'aktif'${bAnd} ORDER BY nama_lengkap`);
+    const [tutor] = await pool.query(`SELECT id, nama_lengkap FROM tutor WHERE status_aktif = 1${bAnd} ORDER BY nama_lengkap`);
     return res.json({ holidays, reviews, refs: { siswa, tutor } });
   } catch (err) {
     return res.status(500).json({ message: 'Gagal memuat data ulasan & hari libur.' });

@@ -70,9 +70,17 @@ export function AppShell({ children }: { children: ReactNode }) {
   };
 
   useEffect(() => {
-    api.get('/cabang').then((r) => setBranches(r.data.cabang || [])).catch(() => {});
+    api.get('/cabang').then((r) => {
+      const list = r.data.cabang || [];
+      setBranches(list);
+      if (isOwner && list.length > 0 && (!activeBranch || activeBranch === 'all')) {
+        const firstId = String(list[0].id);
+        localStorage.setItem('edua_active_branch', firstId);
+        setActiveBranch(firstId);
+      }
+    }).catch(() => {});
     loadNotifications();
-  }, [location.pathname]);
+  }, [location.pathname, activeBranch]);
 
   useEffect(() => {
     const onDocClick = (e: MouseEvent) => {
@@ -149,22 +157,25 @@ export function AppShell({ children }: { children: ReactNode }) {
           collapsed ? 'w-[76px]' : 'w-64'
         }`}
       >
-        <div className="flex h-16 items-center border-b border-slate-100 px-3 dark:border-slate-800">
-          <div className={`flex items-center gap-2.5 overflow-hidden ${collapsed ? 'mx-auto' : ''}`}>
-            <img
-              src="/logo-edua.png"
-              alt="EduA Indonesia"
-              onError={(e) => {
-                e.currentTarget.style.display = 'none';
-              }}
-              className="h-9 w-9 shrink-0 object-contain"
-            />
+        <div className="brand-header flex min-h-[72px] items-center border-b border-slate-100 px-3.5 py-3.5 dark:border-slate-800">
+          <div className={`flex items-center gap-3 overflow-hidden ${collapsed ? 'mx-auto' : ''}`}>
+            <div className="brand-logo flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] p-1">
+              <img
+                src="/logo-edua.png"
+                alt="EduA Indonesia"
+                onError={(e) => {
+                  e.currentTarget.style.display = 'none';
+                }}
+                className="h-full w-full object-contain"
+              />
+            </div>
             {!collapsed && (
               <div className="min-w-0 leading-tight">
                 <div className="truncate text-sm font-extrabold tracking-tight text-edua-navy dark:text-white">
-                  Edu<span className="text-edua-red">A</span> Management
+                  Edu<span className="text-edua-red">A</span>{' '}
+                  <span className="brand-title-rest">Management</span>
                 </div>
-                <div className="truncate text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                <div className="brand-subtitle truncate text-[10px] font-semibold uppercase tracking-wider text-slate-400">
                   Indonesia • Pusat
                 </div>
               </div>
@@ -311,12 +322,22 @@ export function AppShell({ children }: { children: ReactNode }) {
             {isOwner ? (
               branches.length > 0 && (
                 <select
-                  value={activeBranch}
-                  onChange={(e) => setActiveBranch(e.target.value)}
+                  value={location.pathname === '/owner' ? 'all' : activeBranch === 'all' ? String(branches[0].id) : activeBranch}
+                  disabled={location.pathname === '/owner'}
+                  onChange={(e) => {
+                    const next = e.target.value;
+                    localStorage.setItem('edua_active_branch', next);
+                    setActiveBranch(next);
+                  }}
+                  title={
+                    location.pathname === '/owner'
+                      ? 'Dashboard Owner menampilkan seluruh cabang. Pindah ke Dashboard admin untuk pilih cabang.'
+                      : 'Pilih Cabang'
+                  }
                   aria-label="Pilih Cabang"
-                  className="hidden rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-2 text-xs font-semibold text-edua-navy outline-none focus:border-edua-navy dark:border-slate-700 dark:bg-slate-800 dark:text-blue-300 md:block"
+                  className="hidden rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-2 text-xs font-semibold text-edua-navy outline-none focus:border-edua-navy disabled:cursor-not-allowed disabled:opacity-60 dark:border-slate-700 dark:bg-slate-800 dark:text-blue-300 md:block"
                 >
-                  <option value="all">Semua Cabang</option>
+                  {location.pathname === '/owner' && <option value="all">Semua Cabang</option>}
                   {branches.map((b) => (
                     <option key={b.id} value={String(b.id)}>
                       {b.nama}
@@ -443,7 +464,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         </header>
 
         <main className="flex-1 p-6">
-          <div key={location.pathname} className="page-enter">
+          <div key={`${location.pathname}-${activeBranch}`} className="page-enter">
             {children}
           </div>
         </main>

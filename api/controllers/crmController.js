@@ -2,7 +2,8 @@ import { pool } from '../database.js';
 import { recordAuditLog } from '../services/auditLogger.js';
 
 async function getCabangId(req) {
-  if (req.body?.cabang_id) return Number(req.body.cabang_id);
+  if (req.body?.cabang_id && req.user?.role === 'owner') return Number(req.body.cabang_id);
+  if (req.activeBranchId) return Number(req.activeBranchId);
   if (req.user?.cabangId) return Number(req.user.cabangId);
   const [rows] = await pool.query('SELECT id FROM cabang ORDER BY id ASC LIMIT 1');
   return rows[0]?.id ?? 1;
@@ -17,6 +18,10 @@ export async function listProspek(req, res) {
     const params = [];
     const clauses = [];
 
+    if (req.activeBranchId) {
+      clauses.push('p.cabang_id = ?');
+      params.push(req.activeBranchId);
+    }
     if (tahap && tahap !== 'semua') {
       if (tahap === 'terbuka') {
         clauses.push("p.tahap NOT IN ('bergabung','batal')");
@@ -42,13 +47,14 @@ export async function listProspek(req, res) {
     );
     const [sources] = await pool.query('SELECT id, nama FROM sumber_prospek WHERE status_aktif = 1 ORDER BY id');
 
+    const statsWhere = req.activeBranchId ? `WHERE cabang_id = ${Number(req.activeBranchId)}` : '';
     const [[stats]] = await pool.query(`
       SELECT
         COUNT(*) AS total,
         SUM(CASE WHEN tahap NOT IN ('bergabung','batal') THEN 1 ELSE 0 END) AS terbuka,
         SUM(CASE WHEN tahap = 'bergabung' THEN 1 ELSE 0 END) AS bergabung,
         SUM(CASE WHEN tahap = 'jadwal_trial' THEN 1 ELSE 0 END) AS jadwal_trial
-      FROM prospek
+      FROM prospek ${statsWhere}
     `);
 
     return res.json({

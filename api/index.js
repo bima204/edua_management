@@ -93,6 +93,11 @@ import {
   receiveExamResult,
   listExamResults,
 } from './controllers/ecosystemController.js';
+import {
+  listPresensiStaf,
+  createPresensiStaf,
+  deletePresensiStaf,
+} from './controllers/attendanceController.js';
 import { verifyToken, requireRoles } from './middleware/authMiddleware.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -145,6 +150,11 @@ app.post('/api/master/mata-pelajaran', verifyToken, createMataPelajaran);
 app.delete('/api/master/mata-pelajaran/:id', verifyToken, deleteMataPelajaran);
 app.post('/api/master/program-belajar', verifyToken, createProgramBelajar);
 app.delete('/api/master/program-belajar/:id', verifyToken, deleteProgramBelajar);
+
+// Presensi & Rekap Staf/Tutor (Admin Recap — Non-GPS)
+app.get('/api/presensi-staf', verifyToken, listPresensiStaf);
+app.post('/api/presensi-staf', verifyToken, createPresensiStaf);
+app.delete('/api/presensi-staf/:id', verifyToken, deletePresensiStaf);
 
 // Audit Trail (Khusus Owner)
 app.get('/api/audit-logs', verifyToken, requireRoles('owner'), getAuditLogs);
