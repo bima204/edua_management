@@ -4,7 +4,7 @@ import {
   LayoutDashboard, CheckSquare, TrendingUp, FileText, Calendar, Repeat,
   BookOpen, GraduationCap, Users, UserCheck, Tablet, MapPin, CreditCard,
   Wallet, Scale, BarChart3, Settings, ShieldCheck, PanelLeftClose,
-  PanelLeftOpen, Search, Sun, Moon, Bell, LogOut, ChevronDown, Crown,
+  PanelLeftOpen, Search, Sun, Moon, Bell, LogOut, ChevronDown, Building2,
 } from 'lucide-react';
 import { NAV_GROUPS } from '@/lib/navigation';
 import { api } from '@/services/api';
@@ -175,21 +175,21 @@ export function AppShell({ children }: { children: ReactNode }) {
         <nav className="sidebar-scroll flex-1 overflow-y-auto px-2.5 py-3">
           {/* Menu Paling Atas khusus Owner: Dashboard Keseluruhan Cabang */}
           {isOwner && (
-            <div className="mb-2 border-b border-slate-100 pb-2 dark:border-slate-800">
+            <div className="mb-1">
               <NavLink
                 to="/owner"
                 title={collapsed ? 'Dashboard Owner' : undefined}
                 className={({ isActive }) =>
-                  `flex items-center rounded-xl text-sm font-bold transition ${
-                    collapsed ? 'justify-center px-2 py-2.5' : 'gap-2.5 px-3 py-2.5'
+                  `flex items-center rounded-xl text-sm font-medium transition ${
+                    collapsed ? 'justify-center px-2 py-2.5' : 'gap-2.5 px-3 py-2'
                   } ${
                     isActive
-                      ? 'bg-edua-red text-white shadow-sm shadow-edua-red/25'
-                      : 'bg-edua-red-soft text-edua-red hover:bg-edua-red hover:text-white dark:bg-red-950/40 dark:text-red-300'
+                      ? 'bg-edua-navy text-white shadow-sm shadow-edua-navy/25'
+                      : 'text-slate-600 hover:bg-edua-navy-soft hover:text-edua-navy dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white'
                   }`
                 }
               >
-                <Crown className="h-[18px] w-[18px] shrink-0" />
+                <Building2 className="h-[18px] w-[18px] shrink-0" />
                 {!collapsed && <span className="truncate">Dashboard Owner</span>}
               </NavLink>
             </div>
@@ -424,7 +424,11 @@ export function AppShell({ children }: { children: ReactNode }) {
           </div>
         </header>
 
-        <main className="flex-1 p-6">{children}</main>
+        <main className="flex-1 p-6">
+          <div key={location.pathname} className="page-enter">
+            {children}
+          </div>
+        </main>
 
         <footer className="border-t border-slate-200 px-6 py-3 text-center text-xs text-slate-400 dark:border-slate-800">
           © 2026 <span className="font-semibold text-edua-navy dark:text-blue-400">EduA Indonesia</span> — Platform Manajemen Bimbingan Belajar Terpadu

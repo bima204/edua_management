@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
-  Crown, Building2, Users, UserCheck, TrendingUp, Wallet, ArrowRight,
+  Building2, Users, UserCheck, TrendingUp, Wallet, ArrowRight,
 } from 'lucide-react';
 import {
   ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid,
@@ -61,7 +61,7 @@ export function OwnerDashboardPage() {
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <div className="mb-1 inline-flex items-center gap-1.5 rounded-full bg-edua-navy-soft px-3 py-0.5 text-[11px] font-bold text-edua-navy dark:bg-slate-800 dark:text-blue-300">
-            <Crown className="h-3.5 w-3.5" /> Ringkasan Eksekutif Owner
+            <Building2 className="h-3.5 w-3.5" /> Ringkasan Eksekutif Owner
           </div>
           <h1 className="text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white">
             Dashboard Keseluruhan Cabang
